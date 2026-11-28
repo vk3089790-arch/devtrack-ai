@@ -17,6 +17,7 @@ import { ProfileCard } from "@/components/dashboard/ProfileCard";
 import { StatCards } from "@/components/dashboard/StatCards";
 import { RepositoryList } from "@/components/dashboard/RepositoryList";
 import { RecurringIssuesSection } from "@/components/dashboard/RecurringIssuesSection";
+import { GrowthIntelligenceSection } from "@/components/dashboard/GrowthIntelligenceSection";
 import { LanguageChart } from "@/components/dashboard/LanguageChart";
 import { RecommendationsSection } from "@/components/dashboard/RecommendationsSection";
 import { AiCodeReviewSection } from "@/components/dashboard/AiCodeReviewSection";
@@ -326,6 +327,12 @@ export function DashboardClient() {
               <RecurringIssuesSection
                 key={`recurring-${data.profile.username}`}
                 owner={data.profile.username}
+              />
+
+              <GrowthIntelligenceSection
+                key={`growth-${data.profile.username}`}
+                owner={data.profile.username}
+                repositories={data.repositories}
               />
 
               <AiCodeReviewSection review={data.codeReview} />

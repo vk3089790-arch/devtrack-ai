@@ -136,6 +136,109 @@ export interface RecurringIssuesSummary {
   insights: string[];
 }
 
+export type GrowthSkillStatus =
+  | "Observed Strength"
+  | "Needs Attention"
+  | "Insufficient Evidence";
+
+export type GrowthTrendDirection =
+  | "Improving"
+  | "Declining"
+  | "Stable"
+  | "Insufficient Data";
+
+export type DeveloperSkillCategory =
+  | "Error Handling"
+  | "Security Awareness"
+  | "Input Validation"
+  | "API Design"
+  | "Performance Optimization"
+  | "Code Maintainability"
+  | "Testing Practices"
+  | "Repository Consistency";
+
+export interface DeveloperSkillAssessment {
+  category: DeveloperSkillCategory;
+  status: GrowthSkillStatus;
+  assessment: string;
+  supportingEvidence: string[];
+  strengths: string[];
+  improvementAreas: string[];
+  trend: GrowthTrendDirection;
+}
+
+export interface GrowthTrendPeriod {
+  label: string;
+  reviewCount: number;
+  uniqueRepoCount: number;
+  totalFindings: number;
+  findingsPerReview: number;
+  avgSourceFilesInspected: number;
+  startDate: string | null;
+  endDate: string | null;
+}
+
+export interface GrowthCategoryTrend {
+  category: RecurringTechnicalCategory;
+  earlierCount: number;
+  recentCount: number;
+  earlierRate: number;
+  recentRate: number;
+  direction: GrowthTrendDirection;
+}
+
+export interface GrowthTrendsSummary {
+  direction: GrowthTrendDirection;
+  explanation: string;
+  periods: GrowthTrendPeriod[];
+  categoryTrends: GrowthCategoryTrend[];
+  hasSufficientData: boolean;
+}
+
+export interface WeeklyGoalTask {
+  id: string;
+  label: string;
+  completed: boolean;
+}
+
+export interface GoalProgressRecord {
+  createdAt: string;
+  completedAt: string | null;
+  completedTaskIds: string[];
+}
+
+export interface WeeklyImprovementGoal {
+  id: string;
+  title: string;
+  explanation: string;
+  priority: ReviewSeverity;
+  technicalCategory: RecurringTechnicalCategory;
+  tasks: WeeklyGoalTask[];
+  evidence: string[];
+  progressStatus: "Not Started" | "In Progress" | "Completed";
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export interface LearningRecommendation {
+  id: string;
+  topic: string;
+  whyLearn: string;
+  motivatingFindings: string[];
+  practicalExercise: string;
+  documentationTitle: string;
+  documentationUrl: string;
+}
+
+export interface DeveloperGrowthIntelligence {
+  analyzedReposCount: number;
+  reviewSnapshotsCount: number;
+  skillProfile: DeveloperSkillAssessment[];
+  trends: GrowthTrendsSummary;
+  weeklyGoals: WeeklyImprovementGoal[];
+  learningRecommendations: LearningRecommendation[];
+}
+
 export interface GeminiCooldownState {
   model?: string;
   message: string;

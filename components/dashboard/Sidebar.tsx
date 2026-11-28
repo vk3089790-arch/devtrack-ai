@@ -6,6 +6,7 @@ import {
   Compass,
   Cpu,
   FolderGit2,
+  GraduationCap,
   LayoutDashboard,
   Lightbulb,
   PieChart,
@@ -20,6 +21,7 @@ export type DashboardSectionId =
   | "languages"
   | "recommendations"
   | "recurring-issues"
+  | "growth-intelligence"
   | "code-review"
   | "roadmap";
 
@@ -33,6 +35,7 @@ const NAV_ITEMS: {
   { id: "languages", label: "Language Mix", icon: PieChart },
   { id: "recommendations", label: "Next Steps", icon: Lightbulb },
   { id: "recurring-issues", label: "Recurring Issues", icon: Repeat },
+  { id: "growth-intelligence", label: "Growth Intelligence", icon: GraduationCap },
   { id: "code-review", label: "AI Code Review", icon: Cpu },
   { id: "roadmap", label: "Growth Roadmap", icon: Compass },
 ];

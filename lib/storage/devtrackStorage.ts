@@ -2,6 +2,7 @@ import { GEMINI_MODEL } from "@/lib/gemini/config";
 import type {
   AiRoadmapResult,
   GeminiCooldownState,
+  GoalProgressRecord,
   RecommendationsResult,
   RepoReviewResult,
 } from "@/types/devtrack";
@@ -10,6 +11,7 @@ const LAST_USERNAME_KEY = "devtrack:last_username";
 const RECENT_USERNAMES_KEY = "devtrack:recent_usernames";
 const REPO_REVIEWS_PREFIX = "devtrack:repo_reviews:";
 const REPO_REVIEW_HISTORY_PREFIX = "devtrack:repo_review_history:";
+const GROWTH_GOALS_PREFIX = "devtrack:growth_goals:";
 const RECOMMENDATIONS_PREFIX = "devtrack:recommendations:";
 const ROADMAP_PREFIX = "devtrack:roadmap:";
 const ROADMAP_PROGRESS_PREFIX = "devtrack:roadmap_progress:";
@@ -274,6 +276,41 @@ export function saveRoadmapProgress(
 ): void {
   if (!isBrowser()) return;
   const key = `${ROADMAP_PROGRESS_PREFIX}${normalizeKey(username)}`;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(progress));
+  } catch {
+    // Ignore
+  }
+}
+
+export function getSavedGrowthGoalProgress(
+  username: string
+): Record<string, GoalProgressRecord> {
+  if (!isBrowser()) return {};
+  const cleanUser = normalizeKey(username);
+  if (!cleanUser) return {};
+  const key = `${GROWTH_GOALS_PREFIX}${cleanUser}`;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    return parsed as Record<string, GoalProgressRecord>;
+  } catch {
+    return {};
+  }
+}
+
+export function saveGrowthGoalProgress(
+  username: string,
+  progress: Record<string, GoalProgressRecord>
+): void {
+  if (!isBrowser()) return;
+  const cleanUser = normalizeKey(username);
+  if (!cleanUser) return;
+  const key = `${GROWTH_GOALS_PREFIX}${cleanUser}`;
   try {
     window.localStorage.setItem(key, JSON.stringify(progress));
   } catch {
