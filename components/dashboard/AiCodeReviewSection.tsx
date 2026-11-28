@@ -36,7 +36,8 @@ const LANGUAGE_OPTIONS = [
   "SQL",
 ] as const;
 
-const SAMPLE_SNIPPET = `export async function fetchUserNames(ids: string[]) {
+const SAMPLE_SNIPPETS: Record<(typeof LANGUAGE_OPTIONS)[number], string> = {
+  TypeScript: `export async function fetchUserNames(ids: string[]) {
   const results = [];
   for (let i = 0; i <= ids.length; i++) {
     const res = await fetch("/api/users/" + ids[i]);
@@ -44,15 +45,84 @@ const SAMPLE_SNIPPET = `export async function fetchUserNames(ids: string[]) {
     results.push(data.name);
   }
   return results;
-}`;
+}`,
+  JavaScript: `function findDuplicates(items) {
+  const seen = [];
+  const duplicates = [];
+  for (let i = 0; i < items.length; i++) {
+    if (seen.includes(items[i]) && !duplicates.includes(items[i])) {
+      duplicates.push(items[i]);
+    }
+    seen.push(items[i]);
+  }
+  return duplicates;
+}`,
+  Python: `def get_average_score(scores):
+    total = 0
+    for i in range(len(scores) + 1):
+        total += scores[i]
+    return total / len(scores)`,
+  Go: `package main
+
+import "fmt"
+
+func sumSlice(nums []int) int {
+	total := 0
+	for i := 0; i <= len(nums); i++ {
+		total += nums[i]
+	}
+	return total
+}
+
+func main() {
+	fmt.Println(sumSlice([]int{1, 2, 3}))
+}`,
+  Rust: `fn first_word(s: &str) -> &str {
+    let bytes = s.as_bytes();
+    for (i, &item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return &s[0..i];
+        }
+    }
+    &s[..]
+}`,
+  Java: `public class ArrayUtils {
+    public static int maxVal(int[] nums) {
+        int max = 0;
+        for (int i = 0; i <= nums.length; i++) {
+            if (nums[i] > max) {
+                max = nums[i];
+            }
+        }
+        return max;
+    }
+}`,
+  "C++": `#include <iostream>
+using namespace std;
+
+int main() {
+    int a[] = {1, 2, 3};
+    for (int i = 0; i <= 3; i++) {
+        cout << a[i] << " ";
+    }
+    return 0;
+}`,
+  SQL: `SELECT u.id, u.email, COUNT(o.id) AS order_count
+FROM users u
+LEFT JOIN orders o ON o.user_id = u.id
+WHERE o.status = 'completed'
+GROUP BY u.id;`,
+};
 
 interface AiCodeReviewSectionProps {
   review: CodeReviewSummary;
 }
 
 export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
-  const [language, setLanguage] = useState<string>("TypeScript");
-  const [code, setCode] = useState<string>(SAMPLE_SNIPPET);
+  const [language, setLanguage] =
+    useState<(typeof LANGUAGE_OPTIONS)[number]>("TypeScript");
+  const [code, setCode] = useState<string>(SAMPLE_SNIPPETS.TypeScript);
+  const [sampleLoaded, setSampleLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AiCodeReviewResult | null>(null);
@@ -134,17 +204,40 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
           </CardDescription>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setLanguage("TypeScript");
-            setCode(SAMPLE_SNIPPET);
-            setError(null);
-          }}
-          className="mt-2 self-start rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.08] sm:mt-0"
-        >
-          Load Sample Snippet
-        </button>
+        <div className="mt-2 flex items-center gap-2 self-start sm:mt-0">
+          <button
+            type="button"
+            onClick={() => {
+              setCode(SAMPLE_SNIPPETS[language]);
+              setError(null);
+              setSampleLoaded(true);
+              setTimeout(() => setSampleLoaded(false), 1500);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08]"
+          >
+            {sampleLoaded ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                Loaded {language}
+              </>
+            ) : (
+              "Load Sample Snippet"
+            )}
+          </button>
+
+          {code.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setCode("");
+                setError(null);
+              }}
+              className="rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-1.5 text-xs text-zinc-400 transition hover:bg-white/[0.06] hover:text-zinc-200"
+            >
+              Clear
+            </button>
+          )}
+        </div>
       </CardHeader>
 
       <CardContent className="space-y-6">
@@ -160,24 +253,43 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
               <select
                 id="review-language"
                 value={language}
-                onChange={(e) => setLanguage(e.target.value)}
+                onChange={(e) => {
+                  const nextLang = e.target
+                    .value as (typeof LANGUAGE_OPTIONS)[number];
+                  setLanguage(nextLang);
+                  const isUntouchedSample = Object.values(
+                    SAMPLE_SNIPPETS
+                  ).includes(code);
+                  if (isUntouchedSample) {
+                    setCode(SAMPLE_SNIPPETS[nextLang]);
+                  }
+                  if (error) setError(null);
+                }}
                 className="rounded-lg border border-white/10 bg-[#090d16] px-3 py-1.5 text-xs font-medium text-zinc-100 focus:border-indigo-500/60 focus:outline-none"
               >
                 {LANGUAGE_OPTIONS.map((lang) => (
-                  <option key={lang} value={lang}>
+                  <option
+                    key={lang}
+                    value={lang}
+                    className="bg-[#090d16] text-zinc-100"
+                  >
                     {lang}
                   </option>
                 ))}
               </select>
             </div>
 
-            <span className="font-mono text-[11px] text-zinc-500">
-              {code.length.toLocaleString()} / 15,000 chars
-            </span>
+            <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-500">
+              <span className="rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 text-zinc-300">
+                Mode: {language}
+              </span>
+              <span>{code.length.toLocaleString()} / 15,000 chars</span>
+            </div>
           </div>
 
           <textarea
             value={code}
+            data-language={language}
             onChange={(e) => {
               setCode(e.target.value);
               if (error) setError(null);

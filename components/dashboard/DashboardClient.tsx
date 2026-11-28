@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { GitBranch } from "lucide-react";
+import { AlertTriangle, GitBranch, RefreshCw } from "lucide-react";
 import { fetchDeveloperDashboard } from "@/lib/services/developerService";
 import {
   getLastSelectedUsername,
@@ -25,6 +25,8 @@ import { StateNotice } from "@/components/ui/StateNotice";
 import { Card, CardContent } from "@/components/ui/Card";
 import { UsernameSearch } from "@/components/shared/UsernameSearch";
 
+const IS_DEV = process.env.NODE_ENV === "development";
+
 export function DashboardClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -38,6 +40,7 @@ export function DashboardClient() {
     Boolean(urlParamUsername)
   );
   const [recentUsernames, setRecentUsernames] = useState<string[]>([]);
+  const [retryNonce, setRetryNonce] = useState(0);
 
   const [activeSection, setActiveSection] =
     useState<DashboardSectionId>("overview");
@@ -52,6 +55,7 @@ export function DashboardClient() {
     data: DeveloperDashboardData | null;
     errorMessage: string;
   } | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const requestSeqRef = useRef(0);
 
@@ -70,44 +74,65 @@ export function DashboardClient() {
     return () => clearTimeout(timer);
   }, [urlParamUsername]);
 
-  // Fetch GitHub profile when resolvedUsername changes, ignoring stale responses
+  // Fetch GitHub profile when resolvedUsername or retryNonce changes, aborting stale requests
   useEffect(() => {
     if (!resolvedUsername) return;
     const seq = ++requestSeqRef.current;
-    let cancelled = false;
+    const controller = new AbortController();
 
-    fetchDeveloperDashboard(resolvedUsername).then((result) => {
-      if (cancelled || seq !== requestSeqRef.current) return;
-      setManualState(null);
+    fetchDeveloperDashboard(resolvedUsername, controller.signal)
+      .then((result) => {
+        if (controller.signal.aborted || seq !== requestSeqRef.current) return;
+        setManualState(null);
+        setRefreshing(false);
 
-      if (result.status === "ready" || result.status === "empty") {
-        const canonical = result.data?.profile.username ?? resolvedUsername;
-        saveLastSelectedUsername(canonical);
-        setRecentUsernames(getRecentUsernames());
-      }
+        if (result.status === "ready" || result.status === "empty") {
+          const canonical = result.data?.profile.username ?? resolvedUsername;
+          saveLastSelectedUsername(canonical);
+          setRecentUsernames(getRecentUsernames());
+        }
 
-      setFetchResult({
-        username: resolvedUsername,
-        status: result.status,
-        data: result.data,
-        errorMessage:
-          result.errorMessage ?? "Failed to fetch developer analytics.",
+        setFetchResult((prev) => {
+          // Preserve previously loaded valid data for the same username if a refresh fails
+          const preservedData =
+            result.status === "error" &&
+            prev?.username.toLowerCase() === resolvedUsername.toLowerCase()
+              ? prev.data
+              : result.data;
+
+          return {
+            username: resolvedUsername,
+            status: result.status,
+            data: preservedData,
+            errorMessage:
+              result.errorMessage ?? "Failed to fetch developer analytics.",
+          };
+        });
+      })
+      .catch((err: unknown) => {
+        if (err instanceof Error && err.name === "AbortError") return;
+        if (seq !== requestSeqRef.current) return;
+        setRefreshing(false);
       });
-    });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, [resolvedUsername]);
+  }, [resolvedUsername, retryNonce]);
 
   const isFetchingCurrent =
     Boolean(resolvedUsername) && fetchResult?.username !== resolvedUsername;
 
-  const viewState: DashboardViewState = !initialized
+  const realState: DashboardViewState = !initialized
     ? "loading"
     : !resolvedUsername
       ? "empty"
-      : manualState ?? (isFetchingCurrent ? "loading" : fetchResult!.status);
+      : isFetchingCurrent
+        ? "loading"
+        : fetchResult!.status;
+
+  const viewState: DashboardViewState =
+    IS_DEV && manualState ? manualState : realState;
 
   const data =
     fetchResult?.username === resolvedUsername
@@ -120,12 +145,25 @@ export function DashboardClient() {
     const cleaned = nextUsername.trim().replace(/^@/, "");
     if (!cleaned) return;
     setManualState(null);
+    if (cleaned.toLowerCase() === resolvedUsername?.toLowerCase()) {
+      setRefreshing(true);
+      setRetryNonce((n) => n + 1);
+      return;
+    }
     setResolvedUsername(cleaned);
     router.push(`/dashboard?username=${encodeURIComponent(cleaned)}`);
   };
 
+  const handleRefresh = () => {
+    if (!resolvedUsername) return;
+    setManualState(null);
+    setRefreshing(true);
+    setRetryNonce((n) => n + 1);
+  };
+
   const handleManualStateChange = (nextState: DashboardViewState) => {
-    setManualState(nextState);
+    if (!IS_DEV) return;
+    setManualState(nextState === realState ? null : nextState);
   };
 
   const handleRemoveSavedAccount = (handle: string) => {
@@ -164,9 +202,11 @@ export function DashboardClient() {
         <TopBar
           username={resolvedUsername ?? ""}
           onSearch={handleSearch}
+          onRefresh={resolvedUsername ? handleRefresh : undefined}
+          isRefreshing={refreshing}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           viewState={viewState}
-          onChangeViewState={handleManualStateChange}
+          onChangeViewState={IS_DEV ? handleManualStateChange : undefined}
         />
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
@@ -194,14 +234,17 @@ export function DashboardClient() {
           )}
 
           {viewState === "empty" && resolvedUsername && (
-            <StateNotice
-              type="empty"
-              title="No public repositories found"
-              description={`@${resolvedUsername} doesn't have any public repositories to analyze yet. Enter another GitHub username above to analyze a different profile.`}
-            />
+            <div className="space-y-6">
+              {data && <ProfileCard profile={data.profile} />}
+              <StateNotice
+                type="empty"
+                title="No public repositories found"
+                description={`@${resolvedUsername} currently has 0 public repositories to analyze. Push a public repository or search another GitHub account.`}
+              />
+            </div>
           )}
 
-          {viewState === "error" && (
+          {viewState === "error" && !data && (
             <StateNotice
               type="error"
               title="Profile could not be loaded"
@@ -209,16 +252,36 @@ export function DashboardClient() {
               actionLabel={
                 resolvedUsername ? `Retry @${resolvedUsername}` : undefined
               }
-              onAction={
-                resolvedUsername
-                  ? () => handleSearch(resolvedUsername)
-                  : undefined
-              }
+              onAction={resolvedUsername ? handleRefresh : undefined}
             />
           )}
 
-          {viewState === "ready" && data && (
+          {((viewState === "ready" && data) ||
+            (viewState === "error" && data)) && (
             <div id="overview" className="space-y-6 scroll-mt-20">
+              {viewState === "error" && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200 sm:text-sm">
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                    <div>
+                      <p className="font-semibold text-rose-100">
+                        Refresh failed — showing last loaded data
+                      </p>
+                      <p className="mt-0.5 text-rose-200/90">{errorMessage}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRefresh}
+                    disabled={refreshing}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-rose-400/30 bg-rose-500/20 px-3 py-1.5 text-xs font-medium text-rose-100 hover:bg-rose-500/30 disabled:opacity-50"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Retry
+                  </button>
+                </div>
+              )}
+
               <ProfileCard profile={data.profile} />
               <StatCards stats={data.stats} />
 

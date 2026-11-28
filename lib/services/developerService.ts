@@ -81,7 +81,8 @@ function buildPhase2PreviewSections(
  * Never falls back to mock data if the API request fails.
  */
 export async function fetchDeveloperDashboard(
-  rawUsername?: string | null
+  rawUsername?: string | null,
+  signal?: AbortSignal
 ): Promise<FetchDeveloperResult> {
   const cleaned = (rawUsername ?? "").trim().replace(/^@/, "");
 
@@ -100,6 +101,7 @@ export async function fetchDeveloperDashboard(
       {
         method: "GET",
         cache: "no-store",
+        signal,
       }
     );
 
@@ -117,33 +119,36 @@ export async function fetchDeveloperDashboard(
     }
 
     const apiData = body as GitHubApiResponse;
+    const { codeReview, roadmap } = buildPhase2PreviewSections(apiData);
+    const dashboardData: DeveloperDashboardData = {
+      profile: apiData.profile,
+      stats: buildRealStats(apiData),
+      repositories: apiData.repositories,
+      languages: apiData.languages,
+      languageMeta: {
+        fetchedRepoCount: apiData.metrics.fetchedRepoCount,
+        detectedLanguageRepoCount: apiData.metrics.detectedLanguageRepoCount,
+        excludedLanguageRepoCount: apiData.metrics.excludedLanguageRepoCount,
+      },
+      codeReview,
+      roadmap,
+    };
 
     if (apiData.repositories.length === 0) {
       return {
         status: "empty",
-        data: null,
+        data: dashboardData,
       };
     }
 
-    const { codeReview, roadmap } = buildPhase2PreviewSections(apiData);
-
     return {
       status: "ready",
-      data: {
-        profile: apiData.profile,
-        stats: buildRealStats(apiData),
-        repositories: apiData.repositories,
-        languages: apiData.languages,
-        languageMeta: {
-          fetchedRepoCount: apiData.metrics.fetchedRepoCount,
-          detectedLanguageRepoCount: apiData.metrics.detectedLanguageRepoCount,
-          excludedLanguageRepoCount: apiData.metrics.excludedLanguageRepoCount,
-        },
-        codeReview,
-        roadmap,
-      },
+      data: dashboardData,
     };
-  } catch {
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw err;
+    }
     return {
       status: "error",
       data: null,

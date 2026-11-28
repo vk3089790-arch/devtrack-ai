@@ -47,8 +47,8 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
           </div>
         ) : (
           <>
-            <div className="h-56 w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-56 w-full min-w-0">
+              <ResponsiveContainer width="100%" height={224} minWidth={0}>
                 <PieChart>
                   <Pie
                     data={languages}
