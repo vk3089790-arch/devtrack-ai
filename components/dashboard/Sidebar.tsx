@@ -14,16 +14,9 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import type { DashboardSectionId } from "@/lib/dashboard/navigationHelpers";
 
-export type DashboardSectionId =
-  | "overview"
-  | "repositories"
-  | "languages"
-  | "recommendations"
-  | "recurring-issues"
-  | "growth-intelligence"
-  | "code-review"
-  | "roadmap";
+export type { DashboardSectionId };
 
 const NAV_ITEMS: {
   id: DashboardSectionId;

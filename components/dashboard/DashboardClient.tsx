@@ -5,13 +5,19 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AlertTriangle, GitBranch, RefreshCw } from "lucide-react";
 import { fetchDeveloperDashboard } from "@/lib/services/developerService";
 import {
+  buildAccountOverviewUrl,
+  isDifferentAccount,
+  parseSectionFromHash,
+  type DashboardSectionId,
+} from "@/lib/dashboard/navigationHelpers";
+import {
   getLastSelectedUsername,
   getRecentUsernames,
   removeSavedUsername,
   saveLastSelectedUsername,
 } from "@/lib/storage/devtrackStorage";
 import type { DashboardViewState, DeveloperDashboardData } from "@/types/devtrack";
-import { Sidebar, type DashboardSectionId } from "@/components/dashboard/Sidebar";
+import { Sidebar } from "@/components/dashboard/Sidebar";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { ProfileCard } from "@/components/dashboard/ProfileCard";
 import { StatCards } from "@/components/dashboard/StatCards";
@@ -62,6 +68,7 @@ export function DashboardClient() {
   const requestSeqRef = useRef(0);
   const hasHydratedRef = useRef(false);
   const prevUrlParamRef = useRef<string | null>(urlParamUsername);
+  const pendingHashScrollRef = useRef<string | null>(null);
 
   // Hydrate persisted username & recent accounts on mount, and sync browser Back/Forward URL changes
   useEffect(() => {
@@ -69,10 +76,18 @@ export function DashboardClient() {
       const recent = getRecentUsernames();
       setRecentUsernames(recent);
 
+      const currentHash =
+        typeof window !== "undefined" ? window.location.hash : "";
+
       if (!hasHydratedRef.current) {
         hasHydratedRef.current = true;
         prevUrlParamRef.current = urlParamUsername;
         const target = urlParamUsername ?? getLastSelectedUsername();
+        const initialSection = parseSectionFromHash(currentHash);
+        setActiveSection(initialSection);
+        if (currentHash && initialSection !== "overview") {
+          pendingHashScrollRef.current = initialSection;
+        }
         setResolvedUsername(target);
         setInitialized(true);
         return;
@@ -80,6 +95,13 @@ export function DashboardClient() {
 
       if (urlParamUsername !== prevUrlParamRef.current) {
         prevUrlParamRef.current = urlParamUsername;
+        const nextSection = parseSectionFromHash(currentHash);
+        setActiveSection(nextSection);
+        if (currentHash && nextSection !== "overview") {
+          pendingHashScrollRef.current = nextSection;
+        } else if (typeof window !== "undefined") {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
         if (urlParamUsername) {
           setResolvedUsername(urlParamUsername);
         }
@@ -88,6 +110,15 @@ export function DashboardClient() {
 
     return () => cancelAnimationFrame(rafId);
   }, [urlParamUsername]);
+
+  // Keep activeSection in sync when navigating via hash links or browser Back/Forward on same account
+  useEffect(() => {
+    const handleHashChange = () => {
+      setActiveSection(parseSectionFromHash(window.location.hash));
+    };
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
 
   // Fetch GitHub profile when resolvedUsername or retryNonce changes, aborting stale requests
   useEffect(() => {
@@ -156,17 +187,33 @@ export function DashboardClient() {
   const errorMessage =
     fetchResult?.errorMessage ?? "Unable to load developer profile.";
 
+  // Scroll to target section after async data load when opening or refreshing a hashed URL directly
+  useEffect(() => {
+    if (viewState !== "ready" || !data || !pendingHashScrollRef.current) return;
+    const sectionId = pendingHashScrollRef.current;
+    pendingHashScrollRef.current = null;
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: "auto" });
+    }
+  }, [viewState, data]);
+
   const handleSearch = (nextUsername: string) => {
     const cleaned = nextUsername.trim().replace(/^@/, "");
     if (!cleaned) return;
     setManualState(null);
-    if (cleaned.toLowerCase() === resolvedUsername?.toLowerCase()) {
+    if (!isDifferentAccount(resolvedUsername, cleaned)) {
       setRefreshing(true);
       setRetryNonce((n) => n + 1);
       return;
     }
+    pendingHashScrollRef.current = null;
+    setActiveSection("overview");
     setResolvedUsername(cleaned);
-    router.push(`/dashboard?username=${encodeURIComponent(cleaned)}`);
+    router.push(buildAccountOverviewUrl(cleaned), { scroll: true });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
   };
 
   const handleRefresh = () => {
@@ -190,12 +237,15 @@ export function DashboardClient() {
       resolvedUsername.toLowerCase() === handle.toLowerCase()
     ) {
       const next = updated[0] ?? null;
+      pendingHashScrollRef.current = null;
       setManualState(null);
+      setActiveSection("overview");
       setResolvedUsername(next);
-      if (next) {
-        router.push(`/dashboard?username=${encodeURIComponent(next)}`);
-      } else {
-        router.push("/dashboard");
+      router.push(next ? buildAccountOverviewUrl(next) : "/dashboard", {
+        scroll: true,
+      });
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "auto" });
       }
     }
   };
