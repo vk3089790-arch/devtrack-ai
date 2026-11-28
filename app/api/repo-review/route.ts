@@ -239,6 +239,16 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!repoRes.ok) {
+      return NextResponse.json(
+        {
+          error: `GitHub metadata request failed with status ${repoRes.status}.`,
+          code: "GITHUB_API_ERROR",
+        },
+        { status: 502 }
+      );
+    }
+
     let latestCommitSha: string | undefined;
     if (commitsRes.ok) {
       const commitsJson = (await commitsRes.json()) as { sha?: string }[];
@@ -441,6 +451,9 @@ export async function POST(request: Request) {
       `  3) "Inspection Limitation": When relevant files were not inspected, truncated, or unavailable. If 0 source files were inspected, include an "Inspection Limitation" finding stating source-code analysis was not performed.`,
       `- Avoid any claim that requires unseen source code, and NEVER treat missing or truncated context as proof of a bug.`,
       `- NEVER invent vulnerabilities, bugs, functions, file paths, or line references.`,
+      `- Order findings with highest-priority verified defects first (Verified -> Potential -> Inspection Limitation, and Critical -> High -> Medium -> Low -> Info).`,
+      `- Classify severity consistently: Critical (exploit/UB/guaranteed crash or data loss), High (definite logic bug/overflow/unhandled error), Medium (edge-case failure/missing response.ok or error check/measurable inefficiency), Low (minor cleanup), Info (optional note).`,
+      `- Use precise technical terminology and actionable recommendedFix steps; never make exaggerated performance claims or unsupported latency explanations.`,
       `- If the evidence does not establish a confirmed bug, report zero Verified bugs.`,
       `- Set status to "Needs Attention" if there are Critical/High/Medium Verified bugs or major missing tests/configs; otherwise "Reviewed".`,
       ``,

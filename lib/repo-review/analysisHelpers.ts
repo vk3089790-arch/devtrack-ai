@@ -64,6 +64,20 @@ export const VALID_SEVERITIES = new Set<ReviewSeverity>([
   "Info",
 ]);
 
+const CATEGORY_RANK: Record<RepoFindingCategory, number> = {
+  Verified: 0,
+  Potential: 1,
+  "Inspection Limitation": 2,
+};
+
+const SEVERITY_RANK: Record<ReviewSeverity, number> = {
+  Critical: 0,
+  High: 1,
+  Medium: 2,
+  Low: 3,
+  Info: 4,
+};
+
 export interface GitTreeBlob {
   path: string;
   type: string;
@@ -332,7 +346,11 @@ export function validateRepoFindings(
     });
   }
 
-  return valid;
+  return valid.sort((a, b) => {
+    const catDiff = CATEGORY_RANK[a.category] - CATEGORY_RANK[b.category];
+    if (catDiff !== 0) return catDiff;
+    return SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity];
+  });
 }
 
 export function formatInspectionScopeSummary(scope: RepoInspectionScope): {

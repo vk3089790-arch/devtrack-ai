@@ -167,6 +167,20 @@ export function RepositoryList({
         };
       }
 
+      if (!body || typeof body !== "object") {
+        setReviewMap((prev) => ({
+          ...prev,
+          [repo.name]: {
+            status: "Failed",
+            result: existingResult,
+            error: "Received an unexpected response from /api/repo-review.",
+            rateLimited: false,
+          },
+        }));
+        setExpandedRepos((prev) => ({ ...prev, [repo.name]: true }));
+        return { ok: false };
+      }
+
       if (body?.unchanged && existingResult) {
         setReviewMap((prev) => ({
           ...prev,

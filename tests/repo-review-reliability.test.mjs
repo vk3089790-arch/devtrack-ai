@@ -170,3 +170,64 @@ test("D. Existing validation: fabricated paths and out-of-range lines are reject
   assert.equal(validated[0].category, "Potential");
   assert.equal(validated[0].title, "Potential concern");
 });
+
+test("E. Prioritization: findings are sorted by category (Verified -> Potential -> Inspection Limitation) then severity", () => {
+  const inspected = new Map([
+    ["harness/manifest.py", { lineCount: 40, truncated: false }],
+  ]);
+
+  const rawFindings = [
+    {
+      category: "Inspection Limitation",
+      severity: "High",
+      title: "Uninspected helper",
+      filePath: "harness/manifest.py",
+      lineOrLocation: "Lines 1-5",
+      explanation: "Depends on uninspected module.",
+      whyItMatters: "May affect behavior.",
+      recommendedFix: "Inspect module.",
+    },
+    {
+      category: "Potential",
+      severity: "Critical",
+      title: "Potential race",
+      filePath: "harness/manifest.py",
+      lineOrLocation: "Line 12",
+      explanation: "Possible concurrent write.",
+      whyItMatters: "Data corruption risk.",
+      recommendedFix: "Add lock.",
+    },
+    {
+      category: "Verified",
+      severity: "Low",
+      title: "Minor redundant check",
+      filePath: "harness/manifest.py",
+      lineOrLocation: "Line 8",
+      explanation: "Condition is always true.",
+      whyItMatters: "Dead branch.",
+      recommendedFix: "Remove redundant check.",
+    },
+    {
+      category: "Verified",
+      severity: "Critical",
+      title: "Unhandled crash on empty input",
+      filePath: "harness/manifest.py",
+      lineOrLocation: "Line 20",
+      explanation: "Indexes element 0 without length check.",
+      whyItMatters: "Raises IndexError.",
+      recommendedFix: "Guard against empty sequence.",
+    },
+  ];
+
+  const validated = validateRepoFindings(rawFindings, inspected);
+  assert.ok(validated);
+  assert.deepEqual(
+    validated.map((f) => `${f.category}:${f.severity}`),
+    [
+      "Verified:Critical",
+      "Verified:Low",
+      "Potential:Critical",
+      "Inspection Limitation:High",
+    ]
+  );
+});

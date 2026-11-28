@@ -216,6 +216,11 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
         return;
       }
 
+      if (!body || typeof body !== "object") {
+        setError("Received an unexpected response from /api/review.");
+        return;
+      }
+
       setResult(body as AiCodeReviewResult);
     } catch {
       setError("Network error while contacting /api/review. Please try again.");
