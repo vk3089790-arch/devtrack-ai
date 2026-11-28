@@ -2,12 +2,22 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
+  interactive?: boolean;
 }
 
-export function Card({ children, className = "", ...props }: CardProps) {
+export function Card({
+  children,
+  interactive = false,
+  className = "",
+  ...props
+}: CardProps) {
   return (
     <div
-      className={`rounded-2xl border border-white/[0.08] bg-[#0b101b]/95 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] backdrop-blur-sm ${className}`}
+      className={`rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-[var(--shadow-card)] transition-colors duration-150 ${
+        interactive
+          ? "hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)]"
+          : ""
+      } ${className}`}
       {...props}
     >
       {children}
@@ -24,7 +34,7 @@ export function CardHeader({
 }) {
   return (
     <div
-      className={`flex flex-col gap-1 border-b border-white/[0.06] px-5 py-4 ${className}`}
+      className={`flex flex-col gap-1 border-b border-[var(--border-subtle)] px-5 py-4 ${className}`}
     >
       {children}
     </div>
@@ -40,7 +50,7 @@ export function CardTitle({
 }) {
   return (
     <h3
-      className={`text-sm font-semibold tracking-tight text-zinc-100 ${className}`}
+      className={`text-sm font-semibold tracking-tight text-[var(--text-primary)] ${className}`}
     >
       {children}
     </h3>
@@ -55,7 +65,9 @@ export function CardDescription({
   className?: string;
 }) {
   return (
-    <p className={`text-xs text-zinc-400 ${className}`}>{children}</p>
+    <p className={`text-xs leading-relaxed text-[var(--text-secondary)] ${className}`}>
+      {children}
+    </p>
   );
 }
 
