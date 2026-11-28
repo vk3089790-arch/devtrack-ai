@@ -204,10 +204,17 @@ export async function GET(
   }
 
   try {
-    const userRes = await fetch(
-      `https://api.github.com/users/${encodeURIComponent(username)}`,
-      { headers, cache: "no-store" }
-    );
+    const encodedUser = encodeURIComponent(username);
+    const [userRes, reposRes] = await Promise.all([
+      fetch(`https://api.github.com/users/${encodedUser}`, {
+        headers,
+        cache: "no-store",
+      }),
+      fetch(
+        `https://api.github.com/users/${encodedUser}/repos?per_page=100&sort=updated`,
+        { headers, cache: "no-store" }
+      ),
+    ]);
 
     if (userRes.status === 404) {
       return NextResponse.json(
@@ -239,13 +246,6 @@ export async function GET(
       );
     }
 
-    const user: GitHubUserPayload = await userRes.json();
-
-    const reposRes = await fetch(
-      `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated`,
-      { headers, cache: "no-store" }
-    );
-
     if (isRateLimited(reposRes)) {
       return NextResponse.json(
         {
@@ -266,7 +266,8 @@ export async function GET(
       );
     }
 
-    const rawRepos: GitHubRepoPayload[] = await reposRes.json();
+    const [user, rawRepos]: [GitHubUserPayload, GitHubRepoPayload[]] =
+      await Promise.all([userRes.json(), reposRes.json()]);
 
     const totalStars = rawRepos.reduce(
       (sum, repo) => sum + (repo.stargazers_count ?? 0),

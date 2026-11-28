@@ -133,13 +133,28 @@ export interface AiCodeReviewRequest {
   language: string;
 }
 
+export type ReviewSeverity = "Critical" | "High" | "Medium" | "Low" | "Info";
+
+export interface DetailedReviewFinding {
+  title: string;
+  severity: ReviewSeverity;
+  lineOrLocation: string;
+  explanation: string;
+  whyItMatters: string;
+  recommendedFix: string;
+}
+
 export interface AiCodeReviewResult {
   summary: string;
-  potentialBugs: string[];
-  codeQualityImprovements: string[];
+  overallAssessment: string;
+  potentialBugs: DetailedReviewFinding[];
+  securityFindings: DetailedReviewFinding[];
+  performanceAnalysis: string;
   timeComplexity: string;
   spaceComplexity: string;
-  improvedCodeExample: string;
+  codeQualityImprovements: DetailedReviewFinding[];
+  improvedCodeExample: string | null;
+  improvedCodeExplanation: string;
 }
 
 export interface RoadmapGithubRepoSummary {

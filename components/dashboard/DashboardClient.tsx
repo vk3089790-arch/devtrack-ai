@@ -58,20 +58,33 @@ export function DashboardClient() {
   const [refreshing, setRefreshing] = useState(false);
 
   const requestSeqRef = useRef(0);
+  const hasHydratedRef = useRef(false);
+  const prevUrlParamRef = useRef<string | null>(urlParamUsername);
 
-  // Hydrate persisted username & recent accounts on client mount
+  // Hydrate persisted username & recent accounts on mount, and sync browser Back/Forward URL changes
   useEffect(() => {
-    const recent = getRecentUsernames();
-    const stored = getLastSelectedUsername();
-    const target = urlParamUsername ?? stored;
-
-    const timer = setTimeout(() => {
+    const rafId = requestAnimationFrame(() => {
+      const recent = getRecentUsernames();
       setRecentUsernames(recent);
-      setResolvedUsername(target);
-      setInitialized(true);
-    }, 0);
 
-    return () => clearTimeout(timer);
+      if (!hasHydratedRef.current) {
+        hasHydratedRef.current = true;
+        prevUrlParamRef.current = urlParamUsername;
+        const target = urlParamUsername ?? getLastSelectedUsername();
+        setResolvedUsername(target);
+        setInitialized(true);
+        return;
+      }
+
+      if (urlParamUsername !== prevUrlParamRef.current) {
+        prevUrlParamRef.current = urlParamUsername;
+        if (urlParamUsername) {
+          setResolvedUsername(urlParamUsername);
+        }
+      }
+    });
+
+    return () => cancelAnimationFrame(rafId);
   }, [urlParamUsername]);
 
   // Fetch GitHub profile when resolvedUsername or retryNonce changes, aborting stale requests

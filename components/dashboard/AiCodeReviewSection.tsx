@@ -5,15 +5,18 @@ import {
   AlertTriangle,
   Bug,
   Check,
+  CheckCircle2,
   Clock,
   Copy,
   Cpu,
+  Gauge,
   HardDrive,
   Loader2,
+  ShieldAlert,
   Sparkles,
   Wrench,
 } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
+import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { GeminiCooldownBanner } from "@/components/ui/GeminiCooldownBanner";
 import {
   Card,
@@ -23,7 +26,55 @@ import {
   CardTitle,
 } from "@/components/ui/Card";
 import { useGeminiCooldown } from "@/lib/hooks/useGeminiCooldown";
-import type { AiCodeReviewResult, CodeReviewSummary } from "@/types/devtrack";
+import type {
+  AiCodeReviewResult,
+  CodeReviewSummary,
+  DetailedReviewFinding,
+  ReviewSeverity,
+} from "@/types/devtrack";
+
+const SEVERITY_BADGE: Record<ReviewSeverity, BadgeVariant> = {
+  Critical: "rose",
+  High: "rose",
+  Medium: "amber",
+  Low: "cyan",
+  Info: "default",
+};
+
+function FindingCard({ finding }: { finding: DetailedReviewFinding }) {
+  return (
+    <div className="rounded-xl border border-white/[0.07] bg-[#090d16]/75 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="space-y-1">
+          <h4 className="text-sm font-semibold text-zinc-100">
+            {finding.title}
+          </h4>
+          <span className="inline-block rounded bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] text-indigo-300">
+            {finding.lineOrLocation}
+          </span>
+        </div>
+        <Badge variant={SEVERITY_BADGE[finding.severity]}>
+          {finding.severity}
+        </Badge>
+      </div>
+
+      <p className="mt-2.5 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+        {finding.explanation}
+      </p>
+
+      <div className="mt-3 space-y-1.5 border-t border-white/[0.06] pt-2.5 text-xs">
+        <p className="text-zinc-400">
+          <strong className="text-zinc-200">Why it matters:</strong>{" "}
+          {finding.whyItMatters}
+        </p>
+        <p className="text-zinc-300">
+          <strong className="text-emerald-300">Recommended fix:</strong>{" "}
+          {finding.recommendedFix}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 const LANGUAGE_OPTIONS = [
   "TypeScript",
@@ -358,18 +409,31 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
 
         {!isLoading && result && (
           <div className="space-y-5 border-t border-white/[0.06] pt-6">
-            {/* Summary */}
+            {/* 1. Review Summary & 2. Overall Assessment */}
             <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.05] p-4">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
-                Review Summary
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
+                  Review Summary
+                </p>
+                <Badge variant="indigo">{result.overallAssessment}</Badge>
+              </div>
               <p className="mt-2 text-xs leading-relaxed text-zinc-200 sm:text-sm">
                 {result.summary}
               </p>
             </div>
 
-            {/* Time & Space Complexity */}
-            <div className="grid gap-4 sm:grid-cols-2">
+            {/* 5. Performance, 6. Time Complexity & 7. Space Complexity */}
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="rounded-xl border border-white/[0.07] bg-[#090d16]/80 p-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
+                  <Gauge className="h-3.5 w-3.5 text-indigo-400" />
+                  Performance Analysis
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-200 sm:text-sm">
+                  {result.performanceAnalysis}
+                </p>
+              </div>
+
               <div className="rounded-xl border border-white/[0.07] bg-[#090d16]/80 p-4">
                 <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
                   <Clock className="h-3.5 w-3.5 text-cyan-400" />
@@ -391,74 +455,105 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
               </div>
             </div>
 
-            {/* Potential Bugs & Code Quality */}
-            <div className="grid gap-4 lg:grid-cols-2">
-              <div className="rounded-xl border border-rose-500/15 bg-rose-500/[0.03] p-4">
-                <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-300">
-                  <Bug className="h-3.5 w-3.5" />
-                  Potential Bugs ({result.potentialBugs.length})
+            {/* 3. Potential Bugs */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-300">
+                <Bug className="h-3.5 w-3.5" />
+                Potential Bugs ({result.potentialBugs.length})
+              </div>
+              {result.potentialBugs.length === 0 ? (
+                <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] px-4 py-3 text-xs text-emerald-200">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                  No actual bugs detected in this snippet.
                 </div>
-                <ul className="mt-3 space-y-2">
+              ) : (
+                <div className="grid gap-3 lg:grid-cols-2">
                   {result.potentialBugs.map((bug, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-2 text-xs leading-relaxed text-zinc-300 sm:text-sm"
-                    >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400" />
-                      <span>{bug}</span>
-                    </li>
+                    <FindingCard key={idx} finding={bug} />
                   ))}
-                </ul>
-              </div>
-
-              <div className="rounded-xl border border-amber-500/15 bg-amber-500/[0.03] p-4">
-                <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                  <Wrench className="h-3.5 w-3.5" />
-                  Code Quality Improvements (
-                  {result.codeQualityImprovements.length})
                 </div>
-                <ul className="mt-3 space-y-2">
-                  {result.codeQualityImprovements.map((tip, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-2 text-xs leading-relaxed text-zinc-300 sm:text-sm"
-                    >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
-                      <span>{tip}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              )}
             </div>
 
-            {/* Improved Code Example */}
-            <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#07090f]">
-              <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#0b0f17] px-4 py-2.5">
-                <span className="font-mono text-xs font-medium text-zinc-300">
-                  Improved {language} Example
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyImprovedCode}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-zinc-300 transition hover:bg-white/[0.08]"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      Copy
-                    </>
-                  )}
-                </button>
+            {/* 4. Security Findings */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                <ShieldAlert className="h-3.5 w-3.5" />
+                Security Findings ({result.securityFindings.length})
               </div>
-              <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-zinc-200">
-                <code>{result.improvedCodeExample}</code>
-              </pre>
+              {result.securityFindings.length === 0 ? (
+                <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-xs text-zinc-400">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-500" />
+                  No security vulnerabilities detected in this snippet.
+                </div>
+              ) : (
+                <div className="grid gap-3 lg:grid-cols-2">
+                  {result.securityFindings.map((sec, idx) => (
+                    <FindingCard key={idx} finding={sec} />
+                  ))}
+                </div>
+              )}
             </div>
+
+            {/* 8. Code Quality Improvements */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+                <Wrench className="h-3.5 w-3.5" />
+                Code Quality Improvements (
+                {result.codeQualityImprovements.length})
+              </div>
+              {result.codeQualityImprovements.length === 0 ? (
+                <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-xs text-zinc-400">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-500" />
+                  No code quality improvements needed.
+                </div>
+              ) : (
+                <div className="grid gap-3 lg:grid-cols-2">
+                  {result.codeQualityImprovements.map((tip, idx) => (
+                    <FindingCard key={idx} finding={tip} />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* 9. Improved Code (only when useful) */}
+            {result.improvedCodeExample ? (
+              <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#07090f]">
+                <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#0b0f17] px-4 py-2.5">
+                  <span className="font-mono text-xs font-medium text-zinc-300">
+                    Improved {language} Example
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopyImprovedCode}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-zinc-300 transition hover:bg-white/[0.08]"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p className="border-b border-white/[0.05] bg-[#090d16]/60 px-4 py-2 text-xs text-zinc-400">
+                  {result.improvedCodeExplanation}
+                </p>
+                <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-zinc-200">
+                  <code>{result.improvedCodeExample}</code>
+                </pre>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-xs text-zinc-400">
+                <strong className="text-zinc-200">Improved Code:</strong>{" "}
+                {result.improvedCodeExplanation}
+              </div>
+            )}
           </div>
         )}
       </CardContent>
