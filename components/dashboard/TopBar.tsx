@@ -27,7 +27,7 @@ export function TopBar({
   onChangeViewState,
 }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#07090f]/85 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#06080e]/85 backdrop-blur-xl">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex flex-1 items-center gap-3 min-w-[220px]">
           <button
@@ -44,7 +44,7 @@ export function TopBar({
               key={username}
               initialValue={username}
               size="compact"
-              placeholder="Search GitHub username (e.g. shadcn, gaearon)..."
+              placeholder="Enter GitHub username (e.g. vk3089790-arch)..."
               onSearch={onSearch}
             />
           </div>

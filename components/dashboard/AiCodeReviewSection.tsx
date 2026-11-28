@@ -14,6 +14,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { GeminiCooldownBanner } from "@/components/ui/GeminiCooldownBanner";
 import {
   Card,
   CardContent,
@@ -21,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card";
+import { useGeminiCooldown } from "@/lib/hooks/useGeminiCooldown";
 import type { AiCodeReviewResult, CodeReviewSummary } from "@/types/devtrack";
 
 const LANGUAGE_OPTIONS = [
@@ -55,9 +57,12 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AiCodeReviewResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const { cooldown, isCooldownActive, recordQuotaError, resetCooldown } =
+    useGeminiCooldown();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isCooldownActive) return;
     if (!code.trim()) {
       setError("Please paste a code snippet before running AI review.");
       return;
@@ -76,6 +81,13 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
       const body = await response.json().catch(() => null);
 
       if (!response.ok) {
+        if (response.status === 429) {
+          recordQuotaError({
+            error: body?.error,
+            code: body?.code,
+            retryAt: body?.retryAt ?? null,
+          });
+        }
         setError(
           body?.error ??
             `Review request failed with status ${response.status}.`
@@ -183,8 +195,8 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
             </p>
             <button
               type="submit"
-              disabled={isLoading}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              disabled={isLoading || isCooldownActive}
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
             >
               {isLoading ? (
                 <>
@@ -201,7 +213,14 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
           </div>
         </form>
 
-        {error && (
+        {cooldown && (
+          <GeminiCooldownBanner
+            cooldown={cooldown}
+            onClearCooldown={resetCooldown}
+          />
+        )}
+
+        {error && !cooldown && (
           <div className="flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200 sm:text-sm">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
             <div>

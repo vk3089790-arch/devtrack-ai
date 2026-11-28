@@ -5,13 +5,17 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
+  Clock,
   Compass,
+  GitBranch,
   Hammer,
+  Info,
   Loader2,
   Sparkles,
   Target,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { GeminiCooldownBanner } from "@/components/ui/GeminiCooldownBanner";
 import {
   Card,
   CardContent,
@@ -19,18 +23,31 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card";
-import type { AiRoadmapResult, RoadmapMilestone } from "@/types/devtrack";
+import { useGeminiCooldown } from "@/lib/hooks/useGeminiCooldown";
+import {
+  getSavedRoadmap,
+  getSavedRoadmapProgress,
+  saveRoadmap,
+  saveRoadmapProgress,
+} from "@/lib/storage/devtrackStorage";
+import type {
+  AiRoadmapResult,
+  RoadmapGithubContext,
+  RoadmapMilestone,
+} from "@/types/devtrack";
 
 const EXPERIENCE_LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
 
 interface GrowthRoadmapSectionProps {
   milestones: RoadmapMilestone[];
   detectedLanguages?: string[];
+  githubContext?: RoadmapGithubContext;
 }
 
 export function GrowthRoadmapSection({
   milestones,
   detectedLanguages = [],
+  githubContext,
 }: GrowthRoadmapSectionProps) {
   const defaultSkills =
     detectedLanguages.length > 0
@@ -38,17 +55,28 @@ export function GrowthRoadmapSection({
       : "TypeScript, React, Git";
 
   const [currentSkills, setCurrentSkills] = useState(defaultSkills);
-  const [targetRole, setTargetRole] = useState("Full-Stack Software Engineering Intern");
+  const [targetRole, setTargetRole] = useState(
+    "Full-Stack Software Engineering Intern"
+  );
   const [experienceLevel, setExperienceLevel] = useState<string>("Intermediate");
   const [weeklyHours, setWeeklyHours] = useState<string>("12");
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [aiRoadmap, setAiRoadmap] = useState<AiRoadmapResult | null>(null);
-  const [completedWeeks, setCompletedWeeks] = useState<Record<number, boolean>>({});
+  const [aiRoadmap, setAiRoadmap] = useState<AiRoadmapResult | null>(() =>
+    githubContext?.username ? getSavedRoadmap(githubContext.username) : null
+  );
+  const [completedWeeks, setCompletedWeeks] = useState<Record<number, boolean>>(
+    () =>
+      githubContext?.username
+        ? getSavedRoadmapProgress(githubContext.username)
+        : {}
+  );
+  const { cooldown, isCooldownActive, recordQuotaError, resetCooldown } =
+    useGeminiCooldown();
 
-  const handleGenerate = async (e: FormEvent) => {
-    e.preventDefault();
+  const submitRoadmap = async () => {
+    if (isCooldownActive) return;
     if (!currentSkills.trim() || !targetRole.trim()) {
       setError("Please fill in your current skills and target role.");
       return;
@@ -66,12 +94,20 @@ export function GrowthRoadmapSection({
           targetRole,
           experienceLevel,
           weeklyHours: Number(weeklyHours),
+          githubContext,
         }),
       });
 
       const body = await response.json().catch(() => null);
 
       if (!response.ok) {
+        if (response.status === 429) {
+          recordQuotaError({
+            error: body?.error,
+            code: body?.code,
+            retryAt: body?.retryAt ?? null,
+          });
+        }
         setError(
           body?.error ??
             `Roadmap request failed with status ${response.status}.`
@@ -80,7 +116,12 @@ export function GrowthRoadmapSection({
       }
 
       setCompletedWeeks({});
-      setAiRoadmap(body as AiRoadmapResult);
+      const roadmapData = body as AiRoadmapResult;
+      if (githubContext?.username) {
+        saveRoadmap(githubContext.username, roadmapData);
+        saveRoadmapProgress(githubContext.username, {});
+      }
+      setAiRoadmap(roadmapData);
     } catch {
       setError(
         "Network error while contacting /api/roadmap. Please try again."
@@ -90,11 +131,22 @@ export function GrowthRoadmapSection({
     }
   };
 
+  const handleGenerate = async (e: FormEvent) => {
+    e.preventDefault();
+    await submitRoadmap();
+  };
+
   const toggleWeekDone = (weekNumber: number) => {
-    setCompletedWeeks((prev) => ({
-      ...prev,
-      [weekNumber]: !prev[weekNumber],
-    }));
+    setCompletedWeeks((prev) => {
+      const next = {
+        ...prev,
+        [weekNumber]: !prev[weekNumber],
+      };
+      if (githubContext?.username) {
+        saveRoadmapProgress(githubContext.username, next);
+      }
+      return next;
+    });
   };
 
   const completedCount = aiRoadmap
@@ -112,10 +164,17 @@ export function GrowthRoadmapSection({
               <Sparkles className="h-3 w-3" />
               4-Week Plan · Gemini
             </Badge>
+            {githubContext && (
+              <Badge variant="indigo">
+                <GitBranch className="h-3 w-3" />
+                @{githubContext.username} ({githubContext.repositories.length}{" "}
+                repos)
+              </Badge>
+            )}
           </div>
           <CardDescription className="mt-1">
-            Generate a personalized 4-week engineering plan tailored to your
-            stack, role, and weekly schedule
+            Generate a personalized 4-week engineering plan grounded in your
+            GitHub repositories, skills, target role, and weekly schedule
           </CardDescription>
         </div>
 
@@ -225,13 +284,14 @@ export function GrowthRoadmapSection({
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-zinc-500">
-              Produces 4 structured weeks with objectives, topics, a practical
-              task, and a measurable outcome.
+              {githubContext
+                ? `Using @${githubContext.username}'s public profile & ${githubContext.repositories.length} recent repos alongside your inputs.`
+                : "Produces 4 progressive weeks tailored to your skills, role, and weekly hours."}
             </p>
             <button
               type="submit"
-              disabled={isLoading}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 shadow-sm shadow-emerald-500/20 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              disabled={isLoading || isCooldownActive}
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 shadow-sm shadow-emerald-500/20 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
             >
               {isLoading ? (
                 <>
@@ -248,128 +308,277 @@ export function GrowthRoadmapSection({
           </div>
         </form>
 
-        {error && (
-          <div className="flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200 sm:text-sm">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-            <div>
-              <p className="font-semibold text-rose-100">
-                Unable to generate roadmap
-              </p>
-              <p className="mt-0.5 text-rose-200/90">{error}</p>
+        {cooldown && (
+          <GeminiCooldownBanner
+            cooldown={cooldown}
+            onClearCooldown={resetCooldown}
+          />
+        )}
+
+        {error && !cooldown && (
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200 sm:text-sm">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <div>
+                <p className="font-semibold text-rose-100">
+                  Unable to generate roadmap
+                </p>
+                <p className="mt-0.5 text-rose-200/90">{error}</p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => void submitRoadmap()}
+              disabled={isLoading}
+              className="shrink-0 rounded-md border border-rose-400/30 bg-rose-500/15 px-2.5 py-1 text-xs font-medium text-rose-100 hover:bg-rose-500/25 disabled:opacity-50"
+            >
+              Retry
+            </button>
           </div>
         )}
 
         {isLoading && (
-          <div className="grid gap-4 md:grid-cols-2">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-48 rounded-xl border border-white/[0.06] bg-[#090d16]/70 p-4 animate-pulse"
-              />
-            ))}
+          <div className="space-y-4">
+            <div className="h-28 rounded-xl border border-white/[0.06] bg-[#090d16]/70 p-4 animate-pulse" />
+            <div className="grid gap-4 md:grid-cols-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-48 rounded-xl border border-white/[0.06] bg-[#090d16]/70 p-4 animate-pulse"
+                />
+              ))}
+            </div>
           </div>
         )}
 
         {!isLoading && aiRoadmap && (
-          <div className="grid gap-4 md:grid-cols-2">
-            {aiRoadmap.weeks.map((week) => {
-              const isDone = Boolean(completedWeeks[week.weekNumber]);
-              return (
-                <div
-                  key={week.weekNumber}
-                  className={`flex flex-col justify-between rounded-xl border p-5 transition ${
-                    isDone
-                      ? "border-emerald-500/30 bg-emerald-500/[0.04]"
-                      : "border-white/[0.08] bg-[#090d16]/80"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-400">
-                          Week {week.weekNumber}
-                        </span>
-                        <h4 className="mt-1 text-base font-semibold text-zinc-100">
-                          {week.title}
-                        </h4>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => toggleWeekDone(week.weekNumber)}
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${
-                          isDone
-                            ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                            : "border-white/10 bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
-                        }`}
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {isDone ? "Completed" : "Mark Done"}
-                      </button>
-                    </div>
+          <div className="space-y-5">
+            {/* Why this roadmap? */}
+            <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.05] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Info className="h-4 w-4 text-indigo-400" />
+                  <h3 className="text-sm font-semibold text-zinc-100">
+                    Why this roadmap?
+                  </h3>
+                </div>
+                <Badge variant="indigo">
+                  {aiRoadmap.personalizedWithGithub
+                    ? "Grounded in GitHub + Skills"
+                    : "Based on Entered Skills"}
+                </Badge>
+              </div>
 
-                    {/* Learning Objectives */}
-                    <div className="mt-4">
-                      <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                        <Target className="h-3 w-3 text-cyan-400" />
-                        Learning Objectives
+              <p className="mt-2 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+                {aiRoadmap.analysis.whyThisRoadmap}
+              </p>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-white/[0.06] bg-[#090d16]/70 p-3">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                    Demonstrated in GitHub Repos
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {aiRoadmap.analysis.strongestTechnologies.length > 0 ? (
+                      aiRoadmap.analysis.strongestTechnologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] text-emerald-200"
+                        >
+                          {tech}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-zinc-500">
+                        None detected
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-white/[0.06] bg-[#090d16]/70 p-3">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
+                    Entered / Active Skills
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {aiRoadmap.analysis.currentlyUsing.map((skill) => (
+                      <span
+                        key={skill}
+                        className="rounded border border-cyan-500/25 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] text-cyan-200"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-white/[0.06] bg-[#090d16]/70 p-3">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                    Missing for Target Role
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {aiRoadmap.analysis.missingSkills.length > 0 ? (
+                      aiRoadmap.analysis.missingSkills.map((gap) => (
+                        <span
+                          key={gap}
+                          className="rounded border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-200"
+                        >
+                          {gap}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-zinc-500">
+                        Core skills covered
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {(aiRoadmap.analysis.improvementAreas.length > 0 ||
+                aiRoadmap.analysis.nextLevelProjects.length > 0) && (
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {aiRoadmap.analysis.improvementAreas.length > 0 && (
+                    <div className="rounded-lg border border-white/[0.06] bg-[#090d16]/60 p-3">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                        Practical Improvement Areas
                       </p>
-                      <ul className="mt-2 space-y-1.5">
-                        {week.learningObjectives.map((obj, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2 text-xs leading-relaxed text-zinc-300"
-                          >
-                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
-                            <span>{obj}</span>
+                      <ul className="mt-1.5 space-y-1 text-xs text-zinc-300">
+                        {aiRoadmap.analysis.improvementAreas.map((area) => (
+                          <li key={area} className="flex items-start gap-1.5">
+                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-indigo-400" />
+                            <span>{area}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
+                  )}
 
-                    {/* Topics to Study */}
-                    <div className="mt-4">
-                      <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                        <BookOpen className="h-3 w-3 text-indigo-400" />
-                        Topics to Study
+                  {aiRoadmap.analysis.nextLevelProjects.length > 0 && (
+                    <div className="rounded-lg border border-white/[0.06] bg-[#090d16]/60 p-3">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                        Next-Level Project Ideas
                       </p>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {week.topicsToStudy.map((topic, idx) => (
-                          <span
-                            key={idx}
-                            className="rounded border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-zinc-300"
-                          >
-                            {topic}
-                          </span>
+                      <ul className="mt-1.5 space-y-1 text-xs text-zinc-300">
+                        {aiRoadmap.analysis.nextLevelProjects.map((proj) => (
+                          <li key={proj} className="flex items-start gap-1.5">
+                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-emerald-400" />
+                            <span>{proj}</span>
+                          </li>
                         ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* 4-Week Progressive Roadmap Grid */}
+            <div className="grid gap-4 md:grid-cols-2">
+              {aiRoadmap.weeks.map((week) => {
+                const isDone = Boolean(completedWeeks[week.weekNumber]);
+                return (
+                  <div
+                    key={week.weekNumber}
+                    className={`flex flex-col justify-between rounded-xl border p-5 transition ${
+                      isDone
+                        ? "border-emerald-500/30 bg-emerald-500/[0.04]"
+                        : "border-white/[0.08] bg-[#090d16]/80"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-400">
+                              Week {week.weekNumber}
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
+                              <Clock className="h-3 w-3" />
+                              {week.estimatedHours}
+                            </span>
+                          </div>
+                          <h4 className="mt-1.5 text-base font-semibold text-zinc-100">
+                            {week.title}
+                          </h4>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleWeekDone(week.weekNumber)}
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${
+                            isDone
+                              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                              : "border-white/10 bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
+                          }`}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {isDone ? "Completed" : "Mark Done"}
+                        </button>
+                      </div>
+
+                      {/* Learning Objectives */}
+                      <div className="mt-4">
+                        <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                          <Target className="h-3 w-3 text-cyan-400" />
+                          Learning Objectives
+                        </p>
+                        <ul className="mt-2 space-y-1.5">
+                          {week.learningObjectives.map((obj, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-2 text-xs leading-relaxed text-zinc-300"
+                            >
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
+                              <span>{obj}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Topics to Study */}
+                      <div className="mt-4">
+                        <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                          <BookOpen className="h-3 w-3 text-indigo-400" />
+                          Topics to Study
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {week.topicsToStudy.map((topic, idx) => (
+                            <span
+                              key={idx}
+                              className="rounded border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-zinc-300"
+                            >
+                              {topic}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Practical Task & Measurable Outcome */}
+                    <div className="mt-4 space-y-2.5 border-t border-white/[0.06] pt-4">
+                      <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
+                        <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                          <Hammer className="h-3 w-3" />
+                          Practical Task
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-zinc-200">
+                          {week.practicalTask}
+                        </p>
+                      </div>
+
+                      <div className="rounded-lg border border-emerald-500/15 bg-emerald-500/[0.04] p-3">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                          Measurable Outcome
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-zinc-200">
+                          {week.measurableOutcome}
+                        </p>
                       </div>
                     </div>
                   </div>
-
-                  {/* Practical Task & Measurable Outcome */}
-                  <div className="mt-4 space-y-2.5 border-t border-white/[0.06] pt-4">
-                    <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
-                      <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
-                        <Hammer className="h-3 w-3" />
-                        Practical Task
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-zinc-200">
-                        {week.practicalTask}
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg border border-emerald-500/15 bg-emerald-500/[0.04] p-3">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
-                        Measurable Outcome
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-zinc-200">
-                        {week.measurableOutcome}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
 

@@ -15,12 +15,12 @@ const FEATURES = [
   {
     id: "ai-code-review",
     title: "AI Code Review",
-    eyebrow: "Powered by Gemini (Phase 2)",
+    eyebrow: "Powered by Gemini",
     description:
-      "Receive structured, senior-engineer feedback on your pinned repositories—covering modularity, error handling, edge cases, and testability.",
+      "Analyze individual repositories or paste code snippets for structured senior-engineer feedback—covering bugs, complexity, and refactoring.",
     icon: Cpu,
     accent: "text-indigo-400 border-indigo-500/20 bg-indigo-500/10",
-    highlights: ["Severity-ranked findings", "File-level refactor guidance"],
+    highlights: ["Per-repository & snippet reviews", "Time/space complexity & fixes"],
   },
   {
     id: "growth-roadmap",

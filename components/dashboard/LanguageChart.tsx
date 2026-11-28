@@ -14,6 +14,7 @@ import type { LanguageStat } from "@/types/devtrack";
 interface LanguageChartProps {
   languages: LanguageStat[];
   languageMeta?: {
+    fetchedRepoCount: number;
     detectedLanguageRepoCount: number;
     excludedLanguageRepoCount: number;
   };
@@ -31,7 +32,7 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
         </div>
         <CardDescription>
           {languageMeta
-            ? `Primary language share across ${languageMeta.detectedLanguageRepoCount} repositories`
+            ? `Primary language share across ${languageMeta.detectedLanguageRepoCount} of ${languageMeta.fetchedRepoCount} fetched repositories`
             : "Primary language share across fetched repositories"}
         </CardDescription>
       </CardHeader>

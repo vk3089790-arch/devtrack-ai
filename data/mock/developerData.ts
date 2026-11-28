@@ -370,6 +370,6 @@ export const MOCK_DEVELOPER_PROFILES: Record<string, DeveloperDashboardData> = {
   },
 };
 
-export const DEFAULT_MOCK_USERNAME = "shadcn";
+export const DEFAULT_MOCK_USERNAME = "";
 
-export const SAMPLE_USERNAMES = ["shadcn", "gaearon"] as const;
+export const SAMPLE_USERNAMES = [] as const;

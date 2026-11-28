@@ -1,9 +1,18 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
-import type { AiRoadmapResult, RoadmapWeek } from "@/types/devtrack";
+import { GEMINI_API_VERSION, GEMINI_MODEL } from "@/lib/gemini/config";
+import { handleGeminiRouteError } from "@/lib/gemini/errorHandler";
+import { checkRateLimit } from "@/lib/security/validation";
+import type {
+  AiRoadmapResult,
+  RoadmapDeveloperAnalysis,
+  RoadmapGithubContext,
+  RoadmapWeek,
+} from "@/types/devtrack";
 
 const MAX_SKILLS_CHARS = 500;
 const MAX_ROLE_CHARS = 100;
+const MAX_CONTEXT_REPOS = 8;
 const ALLOWED_EXPERIENCE_LEVELS = new Set([
   "Beginner",
   "Intermediate",
@@ -22,17 +31,104 @@ function isNonEmptyStringArray(value: unknown): value is string[] {
   );
 }
 
-function validateRoadmapWeeks(raw: unknown): RoadmapWeek[] | null {
+function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) &&
+    value.every((item) => typeof item === "string" && item.trim().length > 0)
+  );
+}
+
+function sanitizeGithubContext(raw: unknown): RoadmapGithubContext | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return null;
   }
 
-  const weeksRaw = (raw as { weeks?: unknown }).weeks;
+  const ctx = raw as Record<string, unknown>;
+  if (!isNonEmptyString(ctx.username)) {
+    return null;
+  }
+
+  const primaryLanguages = Array.isArray(ctx.primaryLanguages)
+    ? ctx.primaryLanguages
+        .filter(
+          (l): l is { name: string; percentage: number } =>
+            Boolean(l) &&
+            typeof l === "object" &&
+            isNonEmptyString((l as { name?: unknown }).name) &&
+            typeof (l as { percentage?: unknown }).percentage === "number"
+        )
+        .slice(0, 8)
+        .map((l) => ({ name: l.name.trim(), percentage: l.percentage }))
+    : [];
+
+  const repositories = Array.isArray(ctx.repositories)
+    ? ctx.repositories
+        .filter(
+          (r): r is Record<string, unknown> =>
+            Boolean(r) &&
+            typeof r === "object" &&
+            isNonEmptyString((r as { name?: unknown }).name)
+        )
+        .slice(0, MAX_CONTEXT_REPOS)
+        .map((r) => ({
+          name: String(r.name).trim(),
+          description: isNonEmptyString(r.description)
+            ? r.description.trim().slice(0, 200)
+            : "No description provided.",
+          language: isNonEmptyString(r.language) ? r.language.trim() : "Other",
+          stars: typeof r.stars === "number" ? r.stars : 0,
+          forks: typeof r.forks === "number" ? r.forks : 0,
+          updatedAt: isNonEmptyString(r.updatedAt) ? r.updatedAt.trim() : "",
+          topics: Array.isArray(r.topics)
+            ? r.topics
+                .filter((t): t is string => isNonEmptyString(t))
+                .slice(0, 5)
+            : [],
+        }))
+    : [];
+
+  return {
+    username: ctx.username.trim(),
+    bio: isNonEmptyString(ctx.bio) ? ctx.bio.trim().slice(0, 300) : undefined,
+    publicRepoCount:
+      typeof ctx.publicRepoCount === "number" ? ctx.publicRepoCount : undefined,
+    primaryLanguages,
+    repositories,
+  };
+}
+
+function validateRoadmapPayload(
+  raw: unknown
+): { analysis: RoadmapDeveloperAnalysis; weeks: RoadmapWeek[] } | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return null;
+  }
+
+  const record = raw as Record<string, unknown>;
+  const analysisRaw = record.analysis;
+  const weeksRaw = record.weeks;
+
+  if (!analysisRaw || typeof analysisRaw !== "object" || Array.isArray(analysisRaw)) {
+    return null;
+  }
+
+  const a = analysisRaw as Record<string, unknown>;
+  if (
+    !isStringArray(a.strongestTechnologies) ||
+    !isStringArray(a.currentlyUsing) ||
+    !isStringArray(a.missingSkills) ||
+    !isStringArray(a.improvementAreas) ||
+    !isStringArray(a.nextLevelProjects) ||
+    !isNonEmptyString(a.whyThisRoadmap)
+  ) {
+    return null;
+  }
+
   if (!Array.isArray(weeksRaw) || weeksRaw.length !== 4) {
     return null;
   }
 
-  const validated: RoadmapWeek[] = [];
+  const weeks: RoadmapWeek[] = [];
 
   for (let i = 0; i < weeksRaw.length; i++) {
     const item = weeksRaw[i];
@@ -44,6 +140,7 @@ function validateRoadmapWeeks(raw: unknown): RoadmapWeek[] | null {
     if (
       typeof w.weekNumber !== "number" ||
       !isNonEmptyString(w.title) ||
+      !isNonEmptyString(w.estimatedHours) ||
       !isNonEmptyStringArray(w.learningObjectives) ||
       !isNonEmptyStringArray(w.topicsToStudy) ||
       !isNonEmptyString(w.practicalTask) ||
@@ -52,9 +149,10 @@ function validateRoadmapWeeks(raw: unknown): RoadmapWeek[] | null {
       return null;
     }
 
-    validated.push({
+    weeks.push({
       weekNumber: i + 1,
       title: w.title.trim(),
+      estimatedHours: w.estimatedHours.trim(),
       learningObjectives: w.learningObjectives.map((s) => s.trim()),
       topicsToStudy: w.topicsToStudy.map((s) => s.trim()),
       practicalTask: w.practicalTask.trim(),
@@ -62,10 +160,69 @@ function validateRoadmapWeeks(raw: unknown): RoadmapWeek[] | null {
     });
   }
 
-  return validated;
+  return {
+    analysis: {
+      strongestTechnologies: a.strongestTechnologies.map((s) => s.trim()),
+      currentlyUsing: a.currentlyUsing.map((s) => s.trim()),
+      missingSkills: a.missingSkills.map((s) => s.trim()),
+      improvementAreas: a.improvementAreas.map((s) => s.trim()),
+      nextLevelProjects: a.nextLevelProjects.map((s) => s.trim()),
+      whyThisRoadmap: a.whyThisRoadmap.trim(),
+    },
+    weeks,
+  };
+}
+
+function buildGithubContextBlock(ctx: RoadmapGithubContext | null): string {
+  if (!ctx) {
+    return [
+      "GitHub Profile Data: Not provided.",
+      "Note: Base the analysis strictly on the user-entered skills, target role, experience level, and weekly hours below.",
+    ].join("\n");
+  }
+
+  const langSummary =
+    ctx.primaryLanguages.length > 0
+      ? ctx.primaryLanguages
+          .map((l) => `${l.name} (${l.percentage}%)`)
+          .join(", ")
+      : "No primary languages detected";
+
+  const repoLines =
+    ctx.repositories.length > 0
+      ? ctx.repositories.map((repo) => {
+          const topicsStr =
+            repo.topics.length > 0 ? ` | topics: ${repo.topics.join(", ")}` : "";
+          return `- ${repo.name} [${repo.language}] (${repo.stars} stars, ${repo.forks} forks, updated ${repo.updatedAt}): ${repo.description}${topicsStr}`;
+        })
+      : ["- No public repositories provided."];
+
+  return [
+    `GitHub Username: @${ctx.username}`,
+    `GitHub Bio: ${ctx.bio ?? "Not specified"}`,
+    `Public Repositories Count: ${ctx.publicRepoCount ?? ctx.repositories.length}`,
+    `Detected Primary Languages: ${langSummary}`,
+    `Recently Updated Repositories (${ctx.repositories.length}):`,
+    ...repoLines,
+  ].join("\n");
 }
 
 export async function POST(request: Request) {
+  const rateCheck = checkRateLimit(request);
+  if (!rateCheck.allowed) {
+    return NextResponse.json(
+      {
+        error: "Too many requests. Please wait briefly and try again.",
+        code: "SERVER_RATE_LIMIT",
+        retryAfterSeconds: rateCheck.retryAfterSeconds,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateCheck.retryAfterSeconds) },
+      }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -83,8 +240,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const { currentSkills, targetRole, experienceLevel, weeklyHours } =
-    body as Record<string, unknown>;
+  const {
+    currentSkills,
+    targetRole,
+    experienceLevel,
+    weeklyHours,
+    githubContext: rawGithubContext,
+  } = body as Record<string, unknown>;
 
   if (
     !isNonEmptyString(currentSkills) ||
@@ -128,11 +290,7 @@ export async function POST(request: Request) {
 
   const parsedHours =
     typeof weeklyHours === "number" ? weeklyHours : Number(weeklyHours);
-  if (
-    !Number.isFinite(parsedHours) ||
-    parsedHours < 1 ||
-    parsedHours > 80
-  ) {
+  if (!Number.isFinite(parsedHours) || parsedHours < 1 || parsedHours > 80) {
     return NextResponse.json(
       {
         error: "Weekly learning hours must be between 1 and 80.",
@@ -154,36 +312,94 @@ export async function POST(request: Request) {
     );
   }
 
+  const githubContext = sanitizeGithubContext(rawGithubContext);
+  const roundedHours = Math.round(parsedHours);
+
   try {
     // JSON mode + responseSchema require Gemini API v1beta
-    const ai = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
+    const ai = new GoogleGenAI({ apiKey, apiVersion: GEMINI_API_VERSION });
 
     const prompt = [
-      `You are an engineering career mentor designing a practical, internship-ready 4-week learning roadmap.`,
-      `Tailor the scope and depth to the developer's available weekly hours.`,
+      `You are a senior engineering mentor creating a deeply personalized, practical 4-week growth roadmap.`,
       ``,
-      `Current Skills: ${currentSkills.trim()}`,
+      `STRICT GROUNDING RULES:`,
+      `- Use ONLY the supplied developer information below.`,
+      `- Do NOT assume or invent technologies that are neither demonstrated in the GitHub repositories/descriptions/topics nor explicitly entered in Current Skills.`,
+      `- Clearly distinguish between technologies demonstrated in GitHub repositories (strongestTechnologies) and skills explicitly entered by the user (currentlyUsing).`,
+      `- Do NOT recommend beginner tutorials for technologies the developer already demonstrates (for example, if they already build with TypeScript/Next.js, do not recommend learning React basics from scratch).`,
+      `- Prioritize practical project development and portfolio-ready deliverables.`,
+      `- Adjust task difficulty to "${experienceLevel}" and keep each week realistic for ${roundedHours} hours/week.`,
+      `- Generate EXACTLY 4 progressive weeks where each week builds directly on the previous week.`,
+      ``,
+      `DEVELOPER INPUTS:`,
+      `User-Entered Current Skills: ${currentSkills.trim()}`,
       `Target Role: ${targetRole.trim()}`,
       `Experience Level: ${experienceLevel}`,
-      `Weekly Learning Hours: ${Math.round(parsedHours)} hours/week`,
+      `Weekly Learning Hours: ${roundedHours} hours/week`,
       ``,
-      `Generate exactly 4 weeks (weekNumber 1 through 4). Each week must include:`,
-      `- title: concise theme for the week`,
-      `- learningObjectives: 2-3 clear objectives`,
-      `- topicsToStudy: 3-5 concrete technical topics`,
-      `- practicalTask: one hands-on deliverable they can build or ship`,
-      `- measurableOutcome: one concrete, verifiable outcome`,
+      buildGithubContextBlock(githubContext),
+      ``,
+      `OUTPUT REQUIREMENTS:`,
+      `1. "analysis":`,
+      `   - strongestTechnologies: technologies clearly demonstrated in the GitHub repositories/descriptions (or empty if none)`,
+      `   - currentlyUsing: skills explicitly entered by the user or actively used`,
+      `   - missingSkills: concrete gaps needed for the target role`,
+      `   - improvementAreas: practical engineering areas to strengthen (e.g., testing, CI, API design, system architecture)`,
+      `   - nextLevelProjects: 2-3 concrete project ideas building on their actual stack`,
+      `   - whyThisRoadmap: 2-3 sentences explaining which specific GitHub repositories, languages, or user-entered skills shaped this roadmap`,
+      `2. "weeks": exactly 4 progressive weeks (weekNumber 1..4), each with:`,
+      `   - title: concise progressive theme`,
+      `   - estimatedHours: realistic time breakdown fitting ${roundedHours} hrs/week (e.g. "${roundedHours} hrs (4h study, ${Math.max(1, roundedHours - 4)}h building)")`,
+      `   - learningObjectives: 2-3 specific objectives`,
+      `   - topicsToStudy: 3-5 concrete technical topics`,
+      `   - practicalTask: one hands-on deliverable building on the developer's real stack`,
+      `   - measurableOutcome: one verifiable engineering outcome`,
     ].join("\n");
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: GEMINI_MODEL,
       contents: prompt,
       config: {
         temperature: 0.3,
+        maxOutputTokens: 2500,
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
           properties: {
+            analysis: {
+              type: Type.OBJECT,
+              properties: {
+                strongestTechnologies: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING },
+                },
+                currentlyUsing: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING },
+                },
+                missingSkills: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING },
+                },
+                improvementAreas: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING },
+                },
+                nextLevelProjects: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING },
+                },
+                whyThisRoadmap: { type: Type.STRING },
+              },
+              required: [
+                "strongestTechnologies",
+                "currentlyUsing",
+                "missingSkills",
+                "improvementAreas",
+                "nextLevelProjects",
+                "whyThisRoadmap",
+              ],
+            },
             weeks: {
               type: Type.ARRAY,
               items: {
@@ -191,6 +407,7 @@ export async function POST(request: Request) {
                 properties: {
                   weekNumber: { type: Type.INTEGER },
                   title: { type: Type.STRING },
+                  estimatedHours: { type: Type.STRING },
                   learningObjectives: {
                     type: Type.ARRAY,
                     items: { type: Type.STRING },
@@ -205,6 +422,7 @@ export async function POST(request: Request) {
                 required: [
                   "weekNumber",
                   "title",
+                  "estimatedHours",
                   "learningObjectives",
                   "topicsToStudy",
                   "practicalTask",
@@ -213,7 +431,7 @@ export async function POST(request: Request) {
               },
             },
           },
-          required: ["weeks"],
+          required: ["analysis", "weeks"],
         },
       },
     });
@@ -242,8 +460,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const weeks = validateRoadmapWeeks(parsed);
-    if (!weeks) {
+    const validated = validateRoadmapPayload(parsed);
+    if (!validated) {
       return NextResponse.json(
         {
           error: "Gemini response did not match the 4-week roadmap schema.",
@@ -256,50 +474,18 @@ export async function POST(request: Request) {
     const result: AiRoadmapResult = {
       targetRole: targetRole.trim(),
       experienceLevel,
-      weeklyHours: Math.round(parsedHours),
-      weeks,
+      weeklyHours: roundedHours,
+      personalizedWithGithub: Boolean(githubContext),
+      analysis: validated.analysis,
+      weeks: validated.weeks,
     };
 
     return NextResponse.json(result, { status: 200 });
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : "Failed to generate roadmap.";
-    const isQuota =
-      message.includes("429") ||
-      message.toLowerCase().includes("quota") ||
-      message.toLowerCase().includes("rate limit");
-    const isAuth =
-      message.includes("401") ||
-      message.includes("403") ||
-      message.toLowerCase().includes("api key");
-
-    if (isQuota) {
-      return NextResponse.json(
-        {
-          error: "Gemini API rate limit or quota exceeded. Please try again shortly.",
-          code: "RATE_LIMIT",
-        },
-        { status: 429 }
-      );
-    }
-
-    if (isAuth) {
-      return NextResponse.json(
-        {
-          error:
-            "Gemini API authentication failed. Verify GEMINI_API_KEY in .env.local.",
-          code: "AUTH_ERROR",
-        },
-        { status: 401 }
-      );
-    }
-
-    return NextResponse.json(
-      {
-        error: "Unable to generate growth roadmap right now. Please try again.",
-        code: "ROADMAP_FAILED",
-      },
-      { status: 502 }
+    return handleGeminiRouteError(
+      "POST /api/roadmap",
+      err,
+      "Unable to generate growth roadmap right now. Please try again."
     );
   }
 }

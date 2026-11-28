@@ -135,6 +135,7 @@ export async function fetchDeveloperDashboard(
         repositories: apiData.repositories,
         languages: apiData.languages,
         languageMeta: {
+          fetchedRepoCount: apiData.metrics.fetchedRepoCount,
           detectedLanguageRepoCount: apiData.metrics.detectedLanguageRepoCount,
           excludedLanguageRepoCount: apiData.metrics.excludedLanguageRepoCount,
         },

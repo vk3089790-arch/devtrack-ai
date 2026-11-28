@@ -1,8 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import { ExternalLink, FolderGit2, GitFork, Star } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  FileCode2,
+  FolderGit2,
+  GitFork,
+  Loader2,
+  Play,
+  RefreshCw,
+  Sparkles,
+  Star,
+} from "lucide-react";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
+import { GeminiCooldownBanner } from "@/components/ui/GeminiCooldownBanner";
 import {
   Card,
   CardContent,
@@ -10,54 +25,307 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card";
-import type { Repository } from "@/types/devtrack";
+import { useGeminiCooldown } from "@/lib/hooks/useGeminiCooldown";
+import {
+  getSavedRepoReviews,
+  saveRepoReview,
+} from "@/lib/storage/devtrackStorage";
+import type {
+  RepoReviewState,
+  RepoReviewStatus,
+  Repository,
+} from "@/types/devtrack";
 
-const STATUS_BADGE: Record<Repository["reviewStatus"], BadgeVariant> = {
+const STATUS_BADGE: Record<RepoReviewStatus, BadgeVariant> = {
   Reviewed: "emerald",
   Pending: "default",
+  Reviewing: "indigo",
   "Needs Attention": "amber",
+  Failed: "rose",
 };
 
-const FILTER_OPTIONS: ("All" | Repository["reviewStatus"])[] = [
+const FILTER_OPTIONS: ("All" | RepoReviewStatus)[] = [
   "All",
   "Reviewed",
   "Needs Attention",
   "Pending",
+  "Failed",
 ];
 
 interface RepositoryListProps {
+  owner: string;
   repositories: Repository[];
+  totalFetchedCount?: number;
 }
 
-export function RepositoryList({ repositories }: RepositoryListProps) {
-  const [filter, setFilter] = useState<"All" | Repository["reviewStatus"]>("All");
+export function RepositoryList({
+  owner,
+  repositories,
+  totalFetchedCount,
+}: RepositoryListProps) {
+  const [filter, setFilter] = useState<"All" | RepoReviewStatus>("All");
+  const [reviewMap, setReviewMap] = useState<Record<string, RepoReviewState>>(
+    () => {
+      const saved = getSavedRepoReviews(owner);
+      const initial: Record<string, RepoReviewState> = {};
+      for (const [repoName, result] of Object.entries(saved)) {
+        initial[repoName] = { status: result.status, result };
+      }
+      return initial;
+    }
+  );
+  const [expandedRepos, setExpandedRepos] = useState<Record<string, boolean>>(
+    {}
+  );
+  const [reusedRepos, setReusedRepos] = useState<Record<string, boolean>>({});
+  const [batchProgress, setBatchProgress] = useState<{
+    running: boolean;
+    paused: boolean;
+    done: number;
+    total: number;
+    stoppedMessage?: string;
+  }>({ running: false, paused: false, done: 0, total: 0 });
 
-  const counts: Record<"All" | Repository["reviewStatus"], number> = {
+  const { cooldown, isCooldownActive, recordQuotaError, resetCooldown } =
+    useGeminiCooldown();
+
+  const abortBatchRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      abortBatchRef.current = true;
+    };
+  }, [owner]);
+
+  const getRepoStatus = (repo: Repository): RepoReviewStatus => {
+    return reviewMap[repo.name]?.status ?? repo.reviewStatus;
+  };
+
+  const analyzeRepository = async (
+    repo: Repository,
+    forceRefresh = false
+  ): Promise<{ ok: boolean; stopBatch?: boolean }> => {
+    const existingResult = reviewMap[repo.name]?.result;
+
+    setReviewMap((prev) => ({
+      ...prev,
+      [repo.name]: {
+        status: "Reviewing",
+        result: prev[repo.name]?.result,
+      },
+    }));
+
+    try {
+      const response = await fetch("/api/repo-review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          owner,
+          repo: repo.name,
+          language: repo.language,
+          description: repo.description,
+          cachedCommitSha: existingResult?.commitSha,
+          forceRefresh,
+        }),
+      });
+
+      const body = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const code = body?.code as string | undefined;
+        const isGeminiQuota =
+          code === "GEMINI_QUOTA_EXCEEDED" ||
+          code === "GEMINI_RATE_LIMIT" ||
+          (response.status === 429 && code !== "GITHUB_RATE_LIMIT");
+        const isGithubRateLimit = code === "GITHUB_RATE_LIMIT";
+
+        if (isGeminiQuota) {
+          recordQuotaError({
+            error: body?.error,
+            code,
+            retryAt: body?.retryAt ?? null,
+          });
+        }
+
+        const errorMsg =
+          body?.error ?? `Analysis failed (HTTP ${response.status}).`;
+
+        setReviewMap((prev) => ({
+          ...prev,
+          [repo.name]: {
+            status: "Failed",
+            result: existingResult,
+            error: errorMsg,
+            rateLimited: isGeminiQuota || isGithubRateLimit,
+          },
+        }));
+        setExpandedRepos((prev) => ({ ...prev, [repo.name]: true }));
+        return {
+          ok: false,
+          stopBatch: isGeminiQuota || isGithubRateLimit,
+        };
+      }
+
+      if (body?.unchanged && existingResult) {
+        setReviewMap((prev) => ({
+          ...prev,
+          [repo.name]: {
+            status: existingResult.status,
+            result: existingResult,
+            rateLimited: false,
+          },
+        }));
+        setReusedRepos((prev) => ({ ...prev, [repo.name]: true }));
+        setExpandedRepos((prev) => ({ ...prev, [repo.name]: true }));
+        return { ok: true };
+      }
+
+      const result = body;
+      saveRepoReview(owner, repo.name, result);
+
+      setReusedRepos((prev) => ({ ...prev, [repo.name]: false }));
+      setReviewMap((prev) => ({
+        ...prev,
+        [repo.name]: {
+          status: result.status,
+          result,
+          rateLimited: false,
+        },
+      }));
+      setExpandedRepos((prev) => ({ ...prev, [repo.name]: true }));
+      return { ok: true };
+    } catch {
+      setReviewMap((prev) => ({
+        ...prev,
+        [repo.name]: {
+          status: "Failed",
+          result: existingResult,
+          error: "Network error while analyzing repository.",
+          rateLimited: false,
+        },
+      }));
+      setExpandedRepos((prev) => ({ ...prev, [repo.name]: true }));
+      return { ok: false };
+    }
+  };
+
+  const handleAnalyzeAll = async () => {
+    if (isCooldownActive) return;
+
+    const targets = repositories.filter((r) => {
+      const s = getRepoStatus(r);
+      return s === "Pending" || s === "Failed";
+    });
+
+    if (targets.length === 0) return;
+
+    abortBatchRef.current = false;
+    setBatchProgress({
+      running: true,
+      paused: false,
+      done: 0,
+      total: targets.length,
+    });
+
+    // Process repositories strictly sequentially (concurrency = 1) to protect Free Tier quota
+    let completed = 0;
+    let stoppedEarly = false;
+
+    for (let i = 0; i < targets.length; i++) {
+      if (abortBatchRef.current || stoppedEarly) break;
+
+      const outcome = await analyzeRepository(targets[i], false);
+      if (outcome.ok) {
+        completed += 1;
+      }
+
+      if (outcome.stopBatch) {
+        stoppedEarly = true;
+      }
+
+      const hasMore = i + 1 < targets.length;
+
+      setBatchProgress({
+        running: !stoppedEarly && hasMore,
+        paused: stoppedEarly,
+        done: completed,
+        total: targets.length,
+        stoppedMessage: stoppedEarly
+          ? "Batch stopped immediately due to API quota/rate limit. Completed reviews and remaining pending repositories were preserved."
+          : undefined,
+      });
+    }
+
+    if (!stoppedEarly) {
+      setBatchProgress({
+        running: false,
+        paused: false,
+        done: completed,
+        total: targets.length,
+      });
+    }
+  };
+
+  const counts: Record<"All" | RepoReviewStatus, number> = {
     All: repositories.length,
-    Reviewed: repositories.filter((r) => r.reviewStatus === "Reviewed").length,
+    Reviewed: repositories.filter((r) => getRepoStatus(r) === "Reviewed")
+      .length,
     "Needs Attention": repositories.filter(
-      (r) => r.reviewStatus === "Needs Attention"
+      (r) => getRepoStatus(r) === "Needs Attention"
     ).length,
-    Pending: repositories.filter((r) => r.reviewStatus === "Pending").length,
+    Pending: repositories.filter((r) => getRepoStatus(r) === "Pending").length,
+    Reviewing: repositories.filter((r) => getRepoStatus(r) === "Reviewing")
+      .length,
+    Failed: repositories.filter((r) => getRepoStatus(r) === "Failed").length,
   };
 
   const filteredRepos =
     filter === "All"
       ? repositories
-      : repositories.filter((repo) => repo.reviewStatus === filter);
+      : repositories.filter((repo) => getRepoStatus(repo) === filter);
+
+  const pendingOrFailedCount = counts.Pending + counts.Failed;
 
   return (
     <Card id="repositories" className="scroll-mt-20">
-      <CardHeader className="sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <CardTitle>Recently Updated Repositories</CardTitle>
-          <CardDescription>
-            Sorted by most recent GitHub activity · Repositories stay Pending
-            until reviewed with Gemini AI
-          </CardDescription>
+      <CardHeader className="gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle>Recently Updated Repositories</CardTitle>
+            <CardDescription>
+              {totalFetchedCount && totalFetchedCount > repositories.length
+                ? `Showing ${repositories.length} most recently updated of ${totalFetchedCount} fetched repositories · Run Gemini AI analysis per repo`
+                : `Showing ${repositories.length} fetched repositories · Run Gemini AI analysis per repo`}
+            </CardDescription>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleAnalyzeAll}
+            disabled={
+              isCooldownActive ||
+              batchProgress.running ||
+              pendingOrFailedCount === 0
+            }
+            className="inline-flex items-center gap-1.5 self-start rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {batchProgress.running ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Analyzing {batchProgress.done}/{batchProgress.total}...
+              </>
+            ) : (
+              <>
+                <Play className="h-3.5 w-3.5" />
+                {batchProgress.paused
+                  ? `Resume Analysis (${pendingOrFailedCount})`
+                  : `Analyze All (${pendingOrFailedCount})`}
+              </>
+            )}
+          </button>
         </div>
 
-        <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-0">
+        <div className="flex flex-wrap gap-1.5">
           {FILTER_OPTIONS.map((opt) => {
             const active = filter === opt;
             return (
@@ -67,7 +335,7 @@ export function RepositoryList({ repositories }: RepositoryListProps) {
                 onClick={() => setFilter(opt)}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
                   active
-                    ? "bg-indigo-500/20 text-indigo-200 border border-indigo-500/30"
+                    ? "border border-indigo-500/30 bg-indigo-500/20 text-indigo-200"
                     : "border border-white/[0.06] bg-white/[0.02] text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -82,19 +350,47 @@ export function RepositoryList({ repositories }: RepositoryListProps) {
       </CardHeader>
 
       <CardContent className="space-y-3">
+        {cooldown && (
+          <GeminiCooldownBanner
+            cooldown={cooldown}
+            onClearCooldown={resetCooldown}
+          />
+        )}
+
+        {batchProgress.stoppedMessage && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+              <span>{batchProgress.stoppedMessage}</span>
+            </div>
+            {pendingOrFailedCount > 0 && !batchProgress.running && (
+              <button
+                type="button"
+                onClick={handleAnalyzeAll}
+                className="inline-flex items-center gap-1 rounded-md border border-amber-400/30 bg-amber-500/20 px-2.5 py-1 text-[11px] font-medium text-amber-100 hover:bg-amber-500/30"
+              >
+                <Play className="h-3 w-3" />
+                Resume Analysis
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Status legend */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-white/[0.05] bg-white/[0.02] px-3 py-2 text-[11px] text-zinc-400">
           <span>
-            <strong className="text-zinc-200">Pending:</strong> Not yet
-            evaluated by AI
+            <strong className="text-zinc-200">Pending:</strong> Not yet analyzed
           </span>
           <span>
-            <strong className="text-emerald-300">Reviewed:</strong> AI review
-            completed cleanly
+            <strong className="text-emerald-300">Reviewed:</strong> Passed AI
+            review
           </span>
           <span>
-            <strong className="text-amber-300">Needs Attention:</strong> AI
-            review flagged issues
+            <strong className="text-amber-300">Needs Attention:</strong> Issues
+            flagged
+          </span>
+          <span>
+            <strong className="text-rose-300">Failed:</strong> Analysis error
           </span>
         </div>
 
@@ -106,8 +402,8 @@ export function RepositoryList({ repositories }: RepositoryListProps) {
             </p>
             <p className="mt-1 max-w-sm text-xs text-zinc-500">
               {filter === "Reviewed" || filter === "Needs Attention"
-                ? "Repositories remain Pending until an AI code review is run on their code."
-                : "Try selecting a different filter."}
+                ? "Click Analyze on any repository or use Analyze All to run Gemini inspection."
+                : "No repositories match this filter."}
             </p>
             <button
               type="button"
@@ -118,65 +414,203 @@ export function RepositoryList({ repositories }: RepositoryListProps) {
             </button>
           </div>
         ) : (
-          filteredRepos.map((repo) => (
-            <div
-              key={repo.id}
-              className="group rounded-xl border border-white/[0.07] bg-[#090d16]/70 p-4 transition hover:border-white/[0.15] hover:bg-[#0c121e]"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <a
-                    href={repo.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-zinc-100 hover:text-indigo-300"
-                  >
-                    {repo.name}
-                    <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-100" />
-                  </a>
-                </div>
-                <Badge variant={STATUS_BADGE[repo.reviewStatus]}>
-                  {repo.reviewStatus}
-                </Badge>
-              </div>
+          filteredRepos.map((repo) => {
+            const state = reviewMap[repo.name];
+            const status = getRepoStatus(repo);
+            const isReviewing = status === "Reviewing";
+            const isExpanded = Boolean(expandedRepos[repo.name]);
+            const hasDetails = Boolean(state?.result || state?.error);
 
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">
-                {repo.description}
-              </p>
-
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: repo.languageColor }}
-                    />
-                    {repo.language}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-mono">
-                    <Star className="h-3.5 w-3.5 text-zinc-500" />
-                    {repo.stars}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-mono">
-                    <GitFork className="h-3.5 w-3.5 text-zinc-500" />
-                    {repo.forks}
-                  </span>
-                  <span className="text-zinc-500">Updated {repo.updatedAt}</span>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {repo.topics.slice(0, 3).map((topic) => (
-                    <span
-                      key={topic}
-                      className="rounded border border-white/[0.06] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400"
+            return (
+              <div
+                key={repo.id}
+                className="group rounded-xl border border-white/[0.07] bg-[#090d16]/75 p-4 transition hover:border-white/[0.15] hover:bg-[#0c121e]"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={repo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-zinc-100 hover:text-indigo-300"
                     >
-                      {topic}
-                    </span>
-                  ))}
+                      {repo.name}
+                      <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-100" />
+                    </a>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant={STATUS_BADGE[status]}>
+                      {isReviewing && (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      )}
+                      {status}
+                    </Badge>
+
+                    <button
+                      type="button"
+                      disabled={isReviewing || isCooldownActive}
+                      onClick={() =>
+                        analyzeRepository(
+                          repo,
+                          status === "Reviewed" || status === "Needs Attention"
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition hover:bg-white/[0.09] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {status === "Failed" ? (
+                        <>
+                          <RefreshCw className="h-3 w-3 text-rose-300" />
+                          Retry
+                        </>
+                      ) : status === "Reviewed" ||
+                        status === "Needs Attention" ? (
+                        <>
+                          <RefreshCw className="h-3 w-3 text-indigo-300" />
+                          Re-analyze
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-3 w-3 text-indigo-300" />
+                          Analyze
+                        </>
+                      )}
+                    </button>
+
+                    {hasDetails && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedRepos((prev) => ({
+                            ...prev,
+                            [repo.name]: !prev[repo.name],
+                          }))
+                        }
+                        aria-label="Toggle review details"
+                        className="rounded-md border border-white/10 bg-white/[0.03] p-1 text-zinc-400 hover:text-zinc-200"
+                      >
+                        {isExpanded ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    )}
+                  </div>
                 </div>
+
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                  {repo.description}
+                </p>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: repo.languageColor }}
+                      />
+                      {repo.language}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <Star className="h-3.5 w-3.5 text-zinc-500" />
+                      {repo.stars}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <GitFork className="h-3.5 w-3.5 text-zinc-500" />
+                      {repo.forks}
+                    </span>
+                    <span className="text-zinc-500">
+                      Updated {repo.updatedAt}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {repo.topics.slice(0, 3).map((topic) => (
+                      <span
+                        key={topic}
+                        className="rounded border border-white/[0.06] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400"
+                      >
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Expandable AI review details */}
+                {isExpanded && state?.error && (
+                  <div className="mt-3 flex items-start gap-2 rounded-lg border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-200">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
+                    <span>{state.error}</span>
+                  </div>
+                )}
+
+                {isExpanded && state?.result && (
+                  <div className="mt-3 space-y-3 rounded-lg border border-white/[0.07] bg-[#07090f]/90 p-3.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="leading-relaxed text-zinc-200">
+                        {state.result.summary}
+                      </p>
+                      {reusedRepos[repo.name] && (
+                        <Badge variant="cyan">Cached (unchanged)</Badge>
+                      )}
+                    </div>
+
+                    {state.result.analyzedFiles.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400">
+                        <FileCode2 className="h-3.5 w-3.5 text-indigo-400" />
+                        <span>Inspected:</span>
+                        {state.result.analyzedFiles.map((f) => (
+                          <span
+                            key={f}
+                            className="rounded bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-zinc-300"
+                          >
+                            {f}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                          Strengths
+                        </p>
+                        <ul className="mt-1.5 space-y-1 text-zinc-300">
+                          {state.result.strengths.map((s, idx) => (
+                            <li key={idx} className="flex items-start gap-1.5">
+                              <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-400" />
+                              <span>{s}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div>
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                          Actionable Issues
+                        </p>
+                        <ul className="mt-1.5 space-y-1 text-zinc-300">
+                          {state.result.issues.length > 0 ? (
+                            state.result.issues.map((issue, idx) => (
+                              <li key={idx} className="flex items-start gap-1.5">
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                                <span>{issue}</span>
+                              </li>
+                            ))
+                          ) : (
+                            <li className="text-zinc-500">
+                              No critical issues flagged.
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </CardContent>
     </Card>

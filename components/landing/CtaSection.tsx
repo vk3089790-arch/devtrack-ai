@@ -18,17 +18,11 @@ export function CtaSection() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href="/dashboard?username=shadcn"
+              href="/dashboard"
               className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-400"
             >
-              Launch Live Preview
+              Open Dashboard
               <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/dashboard?username=gaearon"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-3 text-sm font-medium text-zinc-200 transition hover:bg-white/[0.08]"
-            >
-              View @gaearon
             </Link>
           </div>
         </div>

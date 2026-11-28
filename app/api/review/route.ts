@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
+import { GEMINI_API_VERSION, GEMINI_MODEL } from "@/lib/gemini/config";
+import { handleGeminiRouteError } from "@/lib/gemini/errorHandler";
+import { checkRateLimit } from "@/lib/security/validation";
 import type { AiCodeReviewResult } from "@/types/devtrack";
 
 const MAX_CODE_CHARS = 15_000;
@@ -61,6 +64,21 @@ function validateReviewResponse(raw: unknown): AiCodeReviewResult | null {
 }
 
 export async function POST(request: Request) {
+  const rateCheck = checkRateLimit(request);
+  if (!rateCheck.allowed) {
+    return NextResponse.json(
+      {
+        error: "Too many requests. Please wait briefly and try again.",
+        code: "SERVER_RATE_LIMIT",
+        retryAfterSeconds: rateCheck.retryAfterSeconds,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateCheck.retryAfterSeconds) },
+      }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -151,13 +169,18 @@ export async function POST(request: Request) {
 
   try {
     // JSON mode + responseSchema require Gemini API v1beta
-    const ai = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
+    const ai = new GoogleGenAI({ apiKey, apiVersion: GEMINI_API_VERSION });
 
     const prompt = [
       `You are a senior software engineer performing a static code review.`,
       `Analyze the following ${safeLanguage} code snippet strictly as static text (never execute it).`,
-      `Provide concise, actionable, internship-ready engineering feedback.`,
-      `If no bugs are found, include a clear note in potentialBugs such as "No critical runtime bugs detected in this snippet."`,
+      ``,
+      `ACCURACY & CONSISTENCY RULES:`,
+      `- Describe ONLY behavior that is literally present in the submitted code.`,
+      `- Never claim an optimization (e.g., Promise.all, caching, memoization, binary search) exists in the submitted code unless it is actually written there.`,
+      `- Keep summary, potentialBugs, codeQualityImprovements, timeComplexity, and spaceComplexity completely consistent with the submitted code—do not contradict yourself.`,
+      `- timeComplexity and spaceComplexity must accurately reflect the submitted code (if improvedCodeExample changes complexity, note that separately).`,
+      `- If no bugs are found, include a clear note in potentialBugs such as "No critical runtime bugs detected in this snippet."`,
       ``,
       `Language: ${safeLanguage}`,
       `Code:`,
@@ -167,10 +190,11 @@ export async function POST(request: Request) {
     ].join("\n");
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: GEMINI_MODEL,
       contents: prompt,
       config: {
         temperature: 0.2,
+        maxOutputTokens: 2048,
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
@@ -252,77 +276,10 @@ export async function POST(request: Request) {
 
     return NextResponse.json(validated, { status: 200 });
   } catch (err: unknown) {
-    const errObj = err as { status?: number; name?: string; message?: string };
-    const status = typeof errObj?.status === "number" ? errObj.status : undefined;
-    const message =
-      err instanceof Error ? err.message : "Failed to generate AI code review.";
-    const lower = message.toLowerCase();
-
-    // Safe server-side logging: never log API keys or submitted code
-    console.error("[POST /api/review] Gemini request failed:", {
-      name: errObj?.name ?? "Error",
-      status: status ?? "unknown",
-      message,
-    });
-
-    const isQuota =
-      status === 429 ||
-      lower.includes("429") ||
-      lower.includes("quota") ||
-      lower.includes("rate limit") ||
-      lower.includes("resource_exhausted");
-    const isAuth =
-      status === 401 ||
-      status === 403 ||
-      lower.includes("api key") ||
-      lower.includes("permission_denied") ||
-      lower.includes("unauthenticated");
-    const isInvalidModel =
-      status === 404 ||
-      (lower.includes("model") &&
-        (lower.includes("not found") ||
-          lower.includes("not supported") ||
-          lower.includes("invalid")));
-
-    if (isQuota) {
-      return NextResponse.json(
-        {
-          error:
-            "Gemini API rate limit or quota exceeded. Please try again shortly.",
-          code: "RATE_LIMIT",
-        },
-        { status: 429 }
-      );
-    }
-
-    if (isAuth) {
-      return NextResponse.json(
-        {
-          error:
-            "Gemini API authentication failed. Verify GEMINI_API_KEY in .env.local.",
-          code: "AUTH_ERROR",
-        },
-        { status: 401 }
-      );
-    }
-
-    if (isInvalidModel) {
-      return NextResponse.json(
-        {
-          error:
-            "Configured Gemini model is unavailable or unsupported for this request.",
-          code: "INVALID_MODEL",
-        },
-        { status: 502 }
-      );
-    }
-
-    return NextResponse.json(
-      {
-        error: "Unable to complete AI code review right now. Please try again.",
-        code: "REVIEW_FAILED",
-      },
-      { status: 502 }
+    return handleGeminiRouteError(
+      "POST /api/review",
+      err,
+      "Unable to complete AI code review right now. Please try again."
     );
   }
 }

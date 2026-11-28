@@ -27,13 +27,16 @@ export function StatCards({ stats }: StatCardsProps) {
               : "text-zinc-400";
 
         return (
-          <Card key={stat.id} className="hover:border-white/[0.14] transition-colors">
+          <Card
+            key={stat.id}
+            className="group transition-all hover:border-white/[0.16] hover:bg-[#0e1524]"
+          >
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-zinc-400">
+                <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                   {stat.label}
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-indigo-400">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-500/20 bg-indigo-500/10 text-indigo-400 transition group-hover:border-indigo-500/35">
                   <Icon className="h-4 w-4" />
                 </span>
               </div>

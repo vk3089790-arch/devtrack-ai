@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, GitBranch, Search } from "lucide-react";
-import { SAMPLE_USERNAMES } from "@/data/mock/developerData";
 
 interface UsernameSearchProps {
   initialValue?: string;
@@ -16,8 +15,7 @@ interface UsernameSearchProps {
 export function UsernameSearch({
   initialValue = "",
   size = "hero",
-  placeholder = "Enter GitHub username (e.g. alexchen-dev)",
-  showSamples = false,
+  placeholder = "Enter GitHub username (e.g. vk3089790-arch)",
   onSearch,
 }: UsernameSearchProps) {
   const router = useRouter();
@@ -99,25 +97,6 @@ export function UsernameSearch({
         <p className="mt-2 text-left text-xs text-rose-400">
           {validationError}
         </p>
-      )}
-
-      {showSamples && (
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-400">
-          <span>Try sample profile:</span>
-          {SAMPLE_USERNAMES.map((sample) => (
-            <button
-              key={sample}
-              type="button"
-              onClick={() => {
-                setValue(sample);
-                submitUsername(sample);
-              }}
-              className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-xs text-zinc-300 transition hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-indigo-200"
-            >
-              @{sample}
-            </button>
-          ))}
-        </div>
       )}
     </div>
   );

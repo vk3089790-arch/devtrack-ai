@@ -46,6 +46,47 @@ export interface DashboardStat {
   helperText: string;
 }
 
+export type RepoReviewStatus =
+  | "Pending"
+  | "Reviewing"
+  | "Reviewed"
+  | "Needs Attention"
+  | "Failed";
+
+export interface RepoReviewResult {
+  repoName: string;
+  status: "Reviewed" | "Needs Attention";
+  summary: string;
+  strengths: string[];
+  issues: string[];
+  analyzedFiles: string[];
+  analyzedAt: string;
+  commitSha?: string;
+}
+
+export interface GeminiCooldownState {
+  model?: string;
+  message: string;
+  code: string;
+  retryAt: string | null;
+  recordedAt: string;
+}
+
+export interface RepoReviewState {
+  status: RepoReviewStatus;
+  result?: RepoReviewResult;
+  error?: string;
+  rateLimited?: boolean;
+}
+
+export interface RecommendationsResult {
+  username: string;
+  generatedAt: string;
+  skillFocus: { title: string; reason: string }[];
+  projectIdeas: { title: string; description: string; stack: string[] }[];
+  repoImprovements: { repoName: string; suggestion: string }[];
+}
+
 export interface Repository {
   id: string;
   name: string;
@@ -55,7 +96,7 @@ export interface Repository {
   stars: number;
   forks: number;
   updatedAt: string;
-  reviewStatus: "Reviewed" | "Pending" | "Needs Attention";
+  reviewStatus: RepoReviewStatus;
   topics: string[];
   url: string;
 }
@@ -101,9 +142,37 @@ export interface AiCodeReviewResult {
   improvedCodeExample: string;
 }
 
+export interface RoadmapGithubRepoSummary {
+  name: string;
+  description: string;
+  language: string;
+  stars: number;
+  forks: number;
+  updatedAt: string;
+  topics: string[];
+}
+
+export interface RoadmapGithubContext {
+  username: string;
+  bio?: string;
+  publicRepoCount?: number;
+  primaryLanguages: { name: string; percentage: number }[];
+  repositories: RoadmapGithubRepoSummary[];
+}
+
+export interface RoadmapDeveloperAnalysis {
+  strongestTechnologies: string[];
+  currentlyUsing: string[];
+  missingSkills: string[];
+  improvementAreas: string[];
+  nextLevelProjects: string[];
+  whyThisRoadmap: string;
+}
+
 export interface RoadmapWeek {
   weekNumber: number;
   title: string;
+  estimatedHours: string;
   learningObjectives: string[];
   topicsToStudy: string[];
   practicalTask: string;
@@ -114,6 +183,8 @@ export interface AiRoadmapResult {
   targetRole: string;
   experienceLevel: string;
   weeklyHours: number;
+  personalizedWithGithub: boolean;
+  analysis: RoadmapDeveloperAnalysis;
   weeks: RoadmapWeek[];
 }
 
@@ -140,6 +211,7 @@ export interface DeveloperDashboardData {
   repositories: Repository[];
   languages: LanguageStat[];
   languageMeta?: {
+    fetchedRepoCount: number;
     detectedLanguageRepoCount: number;
     excludedLanguageRepoCount: number;
   };

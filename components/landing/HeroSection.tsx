@@ -41,16 +41,16 @@ export function HeroSection() {
         <div className="mx-auto mt-14 max-w-4xl rounded-2xl border border-white/[0.08] bg-[#0b0f17]/90 p-2 shadow-2xl shadow-black/60">
           <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-              <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-              <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-500/70" />
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-500/70" />
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
               <span className="ml-2 font-mono text-xs text-zinc-500">
-                devtrack.ai/dashboard?username=alexchen-dev
+                devtrack.ai/dashboard
               </span>
             </div>
             <span className="hidden font-mono text-[11px] text-emerald-400 sm:inline-flex sm:items-center sm:gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Mock Preview Ready
+              GitHub + Gemini Live
             </span>
           </div>
 
