@@ -9,11 +9,14 @@ import type {
 const LAST_USERNAME_KEY = "devtrack:last_username";
 const RECENT_USERNAMES_KEY = "devtrack:recent_usernames";
 const REPO_REVIEWS_PREFIX = "devtrack:repo_reviews:";
+const REPO_REVIEW_HISTORY_PREFIX = "devtrack:repo_review_history:";
 const RECOMMENDATIONS_PREFIX = "devtrack:recommendations:";
 const ROADMAP_PREFIX = "devtrack:roadmap:";
 const ROADMAP_PROGRESS_PREFIX = "devtrack:roadmap_progress:";
 const GEMINI_COOLDOWN_KEY = "devtrack:gemini_cooldown";
 export const GEMINI_COOLDOWN_EVENT = "devtrack:gemini-cooldown-changed";
+export const REPO_REVIEWS_UPDATED_EVENT = "devtrack:repo-reviews-updated";
+const MAX_HISTORY_SNAPSHOTS_PER_USER = 100;
 
 function normalizeKey(username: string): string {
   return username.trim().toLowerCase().replace(/^@/, "");
@@ -114,17 +117,86 @@ export function getSavedRepoReviews(
   }
 }
 
+export function getSavedRepoReviewHistory(
+  username: string
+): RepoReviewResult[] {
+  if (!isBrowser()) return [];
+  const cleanUser = normalizeKey(username);
+  if (!cleanUser) return [];
+
+  const historyKey = `${REPO_REVIEW_HISTORY_PREFIX}${cleanUser}`;
+  const snapshots: RepoReviewResult[] = [];
+  const seenKeys = new Set<string>();
+
+  const pushUnique = (item: RepoReviewResult) => {
+    if (
+      !item ||
+      typeof item !== "object" ||
+      typeof item.repoName !== "string" ||
+      typeof item.analyzedAt !== "string"
+    ) {
+      return;
+    }
+    const dedupKey = `${item.repoName.toLowerCase()}::${item.analyzedAt}`;
+    if (seenKeys.has(dedupKey)) return;
+    seenKeys.add(dedupKey);
+    snapshots.push(item);
+  };
+
+  try {
+    const raw = window.localStorage.getItem(historyKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          pushUnique(item as RepoReviewResult);
+        }
+      }
+    }
+  } catch {
+    // Ignore malformed history storage
+  }
+
+  // Merge in any latest saved reviews not yet recorded in history
+  const latestMap = getSavedRepoReviews(cleanUser);
+  for (const result of Object.values(latestMap)) {
+    pushUnique(result);
+  }
+
+  return snapshots;
+}
+
 export function saveRepoReview(
   username: string,
   repoName: string,
   result: RepoReviewResult
 ): void {
   if (!isBrowser()) return;
-  const key = `${REPO_REVIEWS_PREFIX}${normalizeKey(username)}`;
+  const cleanUser = normalizeKey(username);
+  if (!cleanUser) return;
+
+  const key = `${REPO_REVIEWS_PREFIX}${cleanUser}`;
+  const historyKey = `${REPO_REVIEW_HISTORY_PREFIX}${cleanUser}`;
   try {
-    const current = getSavedRepoReviews(username);
+    const current = getSavedRepoReviews(cleanUser);
     current[repoName] = result;
     window.localStorage.setItem(key, JSON.stringify(current));
+
+    const history = getSavedRepoReviewHistory(cleanUser);
+    const dedupKey = `${result.repoName.toLowerCase()}::${result.analyzedAt}`;
+    const alreadyExists = history.some(
+      (h) => `${h.repoName.toLowerCase()}::${h.analyzedAt}` === dedupKey
+    );
+    const updatedHistory = alreadyExists
+      ? history
+      : [result, ...history].slice(0, MAX_HISTORY_SNAPSHOTS_PER_USER);
+    window.localStorage.setItem(historyKey, JSON.stringify(updatedHistory));
+
+    window.dispatchEvent(
+      new CustomEvent(REPO_REVIEWS_UPDATED_EVENT, {
+        detail: { username: cleanUser },
+      })
+    );
   } catch {
     // Ignore
   }

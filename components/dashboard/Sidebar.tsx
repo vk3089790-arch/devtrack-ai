@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   PieChart,
+  Repeat,
   X,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
@@ -18,6 +19,7 @@ export type DashboardSectionId =
   | "repositories"
   | "languages"
   | "recommendations"
+  | "recurring-issues"
   | "code-review"
   | "roadmap";
 
@@ -30,6 +32,7 @@ const NAV_ITEMS: {
   { id: "repositories", label: "Repositories", icon: FolderGit2 },
   { id: "languages", label: "Language Mix", icon: PieChart },
   { id: "recommendations", label: "Next Steps", icon: Lightbulb },
+  { id: "recurring-issues", label: "Recurring Issues", icon: Repeat },
   { id: "code-review", label: "AI Code Review", icon: Cpu },
   { id: "roadmap", label: "Growth Roadmap", icon: Compass },
 ];

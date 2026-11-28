@@ -91,6 +91,51 @@ export interface RepoReviewResult {
   commitSha?: string;
 }
 
+export type RecurringTechnicalCategory =
+  | "Missing Response Status Checks"
+  | "Security Vulnerability"
+  | "Weak Input Validation"
+  | "Exception Handling"
+  | "Missing Error Handling"
+  | "Performance Anti-Pattern"
+  | "Maintainability & Correctness";
+
+export interface RecurringIssueEvidence {
+  repoName: string;
+  analyzedAt: string;
+  commitSha?: string;
+  category: RepoFindingCategory;
+  severity: ReviewSeverity;
+  title: string;
+  filePath: string;
+  lineOrLocation: string;
+  explanation: string;
+  recommendedFix: string;
+}
+
+export interface RecurringIssue {
+  id: string;
+  title: string;
+  explanation: string;
+  technicalCategory: RecurringTechnicalCategory;
+  highestSeverity: ReviewSeverity;
+  occurrenceCount: number;
+  affectedRepoCount: number;
+  affectedRepos: string[];
+  firstDetectedAt: string | null;
+  lastDetectedAt: string | null;
+  evidence: RecurringIssueEvidence[];
+}
+
+export interface RecurringIssuesSummary {
+  totalRecurringIssues: number;
+  totalAnalyzedRepos: number;
+  totalReviewSnapshots: number;
+  topCategories: { category: RecurringTechnicalCategory; count: number }[];
+  issues: RecurringIssue[];
+  insights: string[];
+}
+
 export interface GeminiCooldownState {
   model?: string;
   message: string;
