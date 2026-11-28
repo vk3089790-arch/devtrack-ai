@@ -26,6 +26,7 @@ import {
   CardTitle,
 } from "@/components/ui/Card";
 import { useGeminiCooldown } from "@/lib/hooks/useGeminiCooldown";
+import { formatInspectionScopeSummary } from "@/lib/repo-review/analysisHelpers";
 import {
   getSavedRepoReviews,
   saveRepoReview,
@@ -571,6 +572,39 @@ export function RepositoryList({
                       </div>
                     )}
 
+                    {state.result.inspectionScope && (() => {
+                      const scopeSummary = formatInspectionScopeSummary(
+                        state.result.inspectionScope
+                      );
+                      return (
+                        <div className="space-y-1 rounded-md border border-white/[0.06] bg-white/[0.02] px-2.5 py-2 text-[11px] text-zinc-400">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="font-medium text-zinc-300">
+                              {scopeSummary.coverageLine}
+                            </p>
+                            <span className="font-mono text-[10px] text-zinc-400">
+                              {scopeSummary.readmeStatus}
+                            </span>
+                          </div>
+                          {scopeSummary.truncatedNote && (
+                            <p className="text-amber-300/90">
+                              {scopeSummary.truncatedNote}
+                            </p>
+                          )}
+                          {scopeSummary.inaccessibleNote && (
+                            <p className="text-rose-300/90">
+                              {scopeSummary.inaccessibleNote}
+                            </p>
+                          )}
+                          {scopeSummary.partialLimitationNote && (
+                            <p className="text-zinc-400">
+                              {scopeSummary.partialLimitationNote}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
+
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
                         <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
@@ -588,22 +622,55 @@ export function RepositoryList({
 
                       <div>
                         <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
-                          Actionable Issues
+                          Findings ({state.result.findings?.length ?? state.result.issues.length})
                         </p>
-                        <ul className="mt-1.5 space-y-1 text-zinc-300">
-                          {state.result.issues.length > 0 ? (
-                            state.result.issues.map((issue, idx) => (
-                              <li key={idx} className="flex items-start gap-1.5">
-                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
-                                <span>{issue}</span>
+                        {state.result.findings &&
+                        state.result.findings.length > 0 ? (
+                          <div className="mt-1.5 space-y-2">
+                            {state.result.findings.map((f, idx) => (
+                              <div
+                                key={idx}
+                                className="rounded border border-white/[0.06] bg-white/[0.02] p-2"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-1">
+                                  <span className="font-semibold text-zinc-100">
+                                    {f.title}
+                                  </span>
+                                  <span className="font-mono text-[10px] text-indigo-300">
+                                    {f.category} · {f.severity}
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 font-mono text-[10px] text-zinc-400">
+                                  {f.filePath} · {f.lineOrLocation}
+                                </p>
+                                <p className="mt-1 text-zinc-300">
+                                  {f.explanation}
+                                </p>
+                                <p className="mt-1 text-emerald-300/90">
+                                  Fix: {f.recommendedFix}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <ul className="mt-1.5 space-y-1 text-zinc-300">
+                            {state.result.issues.length > 0 ? (
+                              state.result.issues.map((issue, idx) => (
+                                <li
+                                  key={idx}
+                                  className="flex items-start gap-1.5"
+                                >
+                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                                  <span>{issue}</span>
+                                </li>
+                              ))
+                            ) : (
+                              <li className="text-zinc-500">
+                                No critical issues flagged.
                               </li>
-                            ))
-                          ) : (
-                            <li className="text-zinc-500">
-                              No critical issues flagged.
-                            </li>
-                          )}
-                        </ul>
+                            )}
+                          </ul>
+                        )}
                       </div>
                     </div>
                   </div>

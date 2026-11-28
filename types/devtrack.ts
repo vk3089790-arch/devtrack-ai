@@ -53,12 +53,39 @@ export type RepoReviewStatus =
   | "Needs Attention"
   | "Failed";
 
+export type RepoFindingCategory =
+  | "Verified"
+  | "Potential"
+  | "Inspection Limitation";
+
+export interface RepoReviewFinding {
+  category: RepoFindingCategory;
+  severity: ReviewSeverity;
+  title: string;
+  filePath: string;
+  lineOrLocation: string;
+  explanation: string;
+  whyItMatters: string;
+  recommendedFix: string;
+}
+
+export interface RepoInspectionScope {
+  totalRelevantFiles: number;
+  sourceFilesInspected: number;
+  readmeInspected: boolean;
+  treeTruncated?: boolean;
+  truncatedFiles: string[];
+  inaccessibleFiles: string[];
+}
+
 export interface RepoReviewResult {
   repoName: string;
   status: "Reviewed" | "Needs Attention";
   summary: string;
   strengths: string[];
   issues: string[];
+  findings?: RepoReviewFinding[];
+  inspectionScope?: RepoInspectionScope;
   analyzedFiles: string[];
   analyzedAt: string;
   commitSha?: string;
