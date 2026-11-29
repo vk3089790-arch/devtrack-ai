@@ -33,8 +33,6 @@ import { StateNotice } from "@/components/ui/StateNotice";
 import { Card, CardContent } from "@/components/ui/Card";
 import { UsernameSearch } from "@/components/shared/UsernameSearch";
 
-const IS_DEV = process.env.NODE_ENV === "development";
-
 export function DashboardClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -54,9 +52,6 @@ export function DashboardClient() {
     useState<DashboardSectionId>("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [manualState, setManualState] = useState<DashboardViewState | null>(
-    null
-  );
   const [fetchResult, setFetchResult] = useState<{
     username: string;
     status: "ready" | "empty" | "error";
@@ -69,6 +64,7 @@ export function DashboardClient() {
   const hasHydratedRef = useRef(false);
   const prevUrlParamRef = useRef<string | null>(urlParamUsername);
   const pendingHashScrollRef = useRef<string | null>(null);
+  const mainScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Hydrate persisted username & recent accounts on mount, and sync browser Back/Forward URL changes
   useEffect(() => {
@@ -99,8 +95,8 @@ export function DashboardClient() {
         setActiveSection(nextSection);
         if (currentHash && nextSection !== "overview") {
           pendingHashScrollRef.current = nextSection;
-        } else if (typeof window !== "undefined") {
-          window.scrollTo({ top: 0, behavior: "auto" });
+        } else {
+          mainScrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
         }
         if (urlParamUsername) {
           setResolvedUsername(urlParamUsername);
@@ -129,7 +125,6 @@ export function DashboardClient() {
     fetchDeveloperDashboard(resolvedUsername, controller.signal)
       .then((result) => {
         if (controller.signal.aborted || seq !== requestSeqRef.current) return;
-        setManualState(null);
         setRefreshing(false);
 
         if (result.status === "ready" || result.status === "empty") {
@@ -169,16 +164,13 @@ export function DashboardClient() {
   const isFetchingCurrent =
     Boolean(resolvedUsername) && fetchResult?.username !== resolvedUsername;
 
-  const realState: DashboardViewState = !initialized
+  const viewState: DashboardViewState = !initialized
     ? "loading"
     : !resolvedUsername
       ? "empty"
       : isFetchingCurrent
         ? "loading"
         : fetchResult!.status;
-
-  const viewState: DashboardViewState =
-    IS_DEV && manualState ? manualState : realState;
 
   const data =
     fetchResult?.username === resolvedUsername
@@ -201,7 +193,6 @@ export function DashboardClient() {
   const handleSearch = (nextUsername: string) => {
     const cleaned = nextUsername.trim().replace(/^@/, "");
     if (!cleaned) return;
-    setManualState(null);
     if (!isDifferentAccount(resolvedUsername, cleaned)) {
       setRefreshing(true);
       setRetryNonce((n) => n + 1);
@@ -211,21 +202,13 @@ export function DashboardClient() {
     setActiveSection("overview");
     setResolvedUsername(cleaned);
     router.push(buildAccountOverviewUrl(cleaned), { scroll: true });
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "auto" });
-    }
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
   };
 
   const handleRefresh = () => {
     if (!resolvedUsername) return;
-    setManualState(null);
     setRefreshing(true);
     setRetryNonce((n) => n + 1);
-  };
-
-  const handleManualStateChange = (nextState: DashboardViewState) => {
-    if (!IS_DEV) return;
-    setManualState(nextState === realState ? null : nextState);
   };
 
   const handleRemoveSavedAccount = (handle: string) => {
@@ -238,20 +221,17 @@ export function DashboardClient() {
     ) {
       const next = updated[0] ?? null;
       pendingHashScrollRef.current = null;
-      setManualState(null);
       setActiveSection("overview");
       setResolvedUsername(next);
       router.push(next ? buildAccountOverviewUrl(next) : "/dashboard", {
         scroll: true,
       });
-      if (typeof window !== "undefined") {
-        window.scrollTo({ top: 0, behavior: "auto" });
-      }
+      mainScrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
     }
   };
 
   return (
-    <div className="flex min-h-screen bg-[#06080e]">
+    <div className="flex h-dvh overflow-hidden bg-[var(--background)]">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={setActiveSection}
@@ -263,7 +243,7 @@ export function DashboardClient() {
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <TopBar
           username={resolvedUsername ?? ""}
           onSearch={handleSearch}
@@ -271,22 +251,25 @@ export function DashboardClient() {
           isRefreshing={refreshing}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           viewState={viewState}
-          onChangeViewState={IS_DEV ? handleManualStateChange : undefined}
         />
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+        <div
+          ref={mainScrollRef}
+          className="min-h-0 flex-1 overflow-y-auto scroll-smooth motion-reduce:scroll-auto"
+        >
+          <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
           {viewState === "loading" && <DashboardSkeleton />}
 
           {viewState === "empty" && !resolvedUsername && (
-            <Card className="border-white/[0.1] bg-gradient-to-b from-[#0d121d] to-[#080b12]">
+            <Card className="border-[var(--border-strong)]">
               <CardContent className="flex flex-col items-center justify-center px-6 py-14 text-center">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-400">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[var(--radius-card)] border border-[#8a852b]/30 bg-[#8a852b]/10 text-[#cede62]">
                   <GitBranch className="h-5 w-5" />
                 </div>
-                <h2 className="text-xl font-semibold tracking-tight text-white">
+                <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
                   Connect a GitHub Profile
                 </h2>
-                <p className="mt-2 max-w-md text-sm text-zinc-400">
+                <p className="mt-2 max-w-md text-sm text-[var(--text-secondary)]">
                   Enter any public GitHub username to analyze repositories,
                   language distribution, AI code reviews, and a personalized
                   4-week growth roadmap.
@@ -325,21 +308,21 @@ export function DashboardClient() {
             (viewState === "error" && data)) && (
             <div id="overview" className="space-y-6 scroll-mt-20">
               {viewState === "error" && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200 sm:text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[#c44]/30 bg-[#c44]/10 p-4 text-xs text-[#f08080] sm:text-sm">
                   <div className="flex items-start gap-2.5">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#f08080]" />
                     <div>
-                      <p className="font-semibold text-rose-100">
+                      <p className="font-semibold text-[#f4c0c0]">
                         Refresh failed — showing last loaded data
                       </p>
-                      <p className="mt-0.5 text-rose-200/90">{errorMessage}</p>
+                      <p className="mt-0.5 text-[#f08080]/90">{errorMessage}</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={handleRefresh}
                     disabled={refreshing}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-rose-400/30 bg-rose-500/20 px-3 py-1.5 text-xs font-medium text-rose-100 hover:bg-rose-500/30 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-[#c44]/30 bg-[#c44]/20 px-3 py-1.5 text-xs font-medium text-[#f4c0c0] hover:bg-[#c44]/30 disabled:opacity-50"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     Retry
@@ -412,7 +395,8 @@ export function DashboardClient() {
               />
             </div>
           )}
-        </main>
+          </main>
+        </div>
       </div>
     </div>
   );

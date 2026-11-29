@@ -43,13 +43,13 @@ const SEVERITY_BADGE: Record<ReviewSeverity, BadgeVariant> = {
 
 function FindingCard({ finding }: { finding: DetailedReviewFinding }) {
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-[#090d16]/75 p-4">
+    <div className="rounded-xl border border-white/[0.07] bg-[var(--surface-elevated)]/75 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-1">
-          <h4 className="text-sm font-semibold text-zinc-100">
+          <h4 className="text-sm font-semibold text-[var(--text-primary)]">
             {finding.title}
           </h4>
-          <span className="inline-block rounded bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] text-indigo-300">
+          <span className="inline-block rounded bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] text-[#cede62]">
             {finding.lineOrLocation}
           </span>
         </div>
@@ -58,17 +58,17 @@ function FindingCard({ finding }: { finding: DetailedReviewFinding }) {
         </Badge>
       </div>
 
-      <p className="mt-2.5 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+      <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
         {finding.explanation}
       </p>
 
       <div className="mt-3 space-y-1.5 border-t border-white/[0.06] pt-2.5 text-xs">
-        <p className="text-zinc-400">
-          <strong className="text-zinc-200">Why it matters:</strong>{" "}
+        <p className="text-[var(--text-secondary)]">
+          <strong className="text-[var(--text-primary)]">Why it matters:</strong>{" "}
           {finding.whyItMatters}
         </p>
-        <p className="text-zinc-300">
-          <strong className="text-emerald-300">Recommended fix:</strong>{" "}
+        <p className="text-[var(--text-secondary)]">
+          <strong className="text-[#cede62]">Recommended fix:</strong>{" "}
           {finding.recommendedFix}
         </p>
       </div>
@@ -245,7 +245,7 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
       <CardHeader className="sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Cpu className="h-4 w-4 text-indigo-400" />
+            <Cpu className="h-4 w-4 text-[#cede62]" />
             <CardTitle>AI Code Review</CardTitle>
             <Badge variant="indigo">
               <Sparkles className="h-3 w-3" />
@@ -254,7 +254,7 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
           </div>
           <CardDescription className="mt-1">
             Paste a snippet from{" "}
-            <span className="font-mono text-zinc-200">{review.repoName}</span>{" "}
+            <span className="font-mono text-[var(--text-primary)]">{review.repoName}</span>{" "}
             or any project for static analysis, bug detection, and complexity
             review
           </CardDescription>
@@ -269,11 +269,11 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
               setSampleLoaded(true);
               setTimeout(() => setSampleLoaded(false), 1500);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:bg-white/[0.08]"
           >
             {sampleLoaded ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <Check className="h-3.5 w-3.5 text-[#cede62]" />
                 Loaded {language}
               </>
             ) : (
@@ -288,7 +288,7 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
                 setCode("");
                 setError(null);
               }}
-              className="rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-1.5 text-xs text-zinc-400 transition hover:bg-white/[0.06] hover:text-zinc-200"
+              className="rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition hover:bg-white/[0.06] hover:text-[var(--text-primary)]"
             >
               Clear
             </button>
@@ -302,7 +302,7 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
             <div className="flex items-center gap-2.5">
               <label
                 htmlFor="review-language"
-                className="text-xs font-medium text-zinc-400"
+                className="text-xs font-medium text-[var(--text-secondary)]"
               >
                 Language
               </label>
@@ -321,13 +321,13 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
                   }
                   if (error) setError(null);
                 }}
-                className="rounded-lg border border-white/10 bg-[#090d16] px-3 py-1.5 text-xs font-medium text-zinc-100 focus:border-indigo-500/60 focus:outline-none"
+                className="rounded-lg border border-white/10 bg-[var(--surface-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:border-[#8a852b]/30 focus:outline-none"
               >
                 {LANGUAGE_OPTIONS.map((lang) => (
                   <option
                     key={lang}
                     value={lang}
-                    className="bg-[#090d16] text-zinc-100"
+                    className="bg-[var(--surface-elevated)] text-[var(--text-primary)]"
                   >
                     {lang}
                   </option>
@@ -335,8 +335,8 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
               </select>
             </div>
 
-            <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-500">
-              <span className="rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 text-zinc-300">
+            <div className="flex items-center gap-3 font-mono text-[11px] text-[var(--text-muted)]">
+              <span className="rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[var(--text-secondary)]">
                 Mode: {language}
               </span>
               <span>{code.length.toLocaleString()} / 15,000 chars</span>
@@ -354,17 +354,17 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
             spellCheck={false}
             placeholder="Paste your function, component, or algorithm here..."
             aria-label="Code snippet for AI review"
-            className="w-full rounded-xl border border-white/[0.1] bg-[#07090f] p-4 font-mono text-xs leading-relaxed text-zinc-100 placeholder:text-zinc-600 focus:border-indigo-500/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+            className="w-full rounded-xl border border-white/[0.1] bg-[#07090f] p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)] placeholder:text-zinc-600 focus:border-[#8a852b]/30 focus:outline-none focus:ring-2 focus:ring-[#cede62]/40 sm:text-sm"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-[var(--text-muted)]">
               Static analysis only — submitted code is never executed.
             </p>
             <button
               type="submit"
               disabled={isLoading || isCooldownActive}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#8a852b] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#8a852b]/20 transition hover:bg-[#8a852b] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
             >
               {isLoading ? (
                 <>
@@ -389,19 +389,19 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
         )}
 
         {error && !cooldown && (
-          <div className="flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200 sm:text-sm">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+          <div className="flex items-start gap-3 rounded-xl border border-[#c44]/30 bg-[#c44]/10 p-4 text-xs text-[#f08080] sm:text-sm">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#f08080]" />
             <div>
-              <p className="font-semibold text-rose-100">
+              <p className="font-semibold text-[#f08080]">
                 Unable to complete review
               </p>
-              <p className="mt-0.5 text-rose-200/90">{error}</p>
+              <p className="mt-0.5 text-[#f08080]/90">{error}</p>
             </div>
           </div>
         )}
 
         {isLoading && (
-          <div className="space-y-3 rounded-xl border border-white/[0.06] bg-[#090d16]/70 p-5 animate-pulse">
+          <div className="space-y-3 rounded-xl border border-white/[0.06] bg-[var(--surface-elevated)]/70 p-5 animate-pulse">
             <div className="h-4 w-36 rounded bg-white/[0.08]" />
             <div className="h-3 w-full rounded bg-white/[0.05]" />
             <div className="h-3 w-5/6 rounded bg-white/[0.05]" />
@@ -415,46 +415,46 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
         {!isLoading && result && (
           <div className="space-y-5 border-t border-white/[0.06] pt-6">
             {/* 1. Review Summary & 2. Overall Assessment */}
-            <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.05] p-4">
+            <div className="rounded-xl border border-[#8a852b]/30 bg-[#8a852b]/[0.05] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#cede62]">
                   Review Summary
                 </p>
                 <Badge variant="indigo">{result.overallAssessment}</Badge>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-zinc-200 sm:text-sm">
+              <p className="mt-2 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
                 {result.summary}
               </p>
             </div>
 
             {/* 5. Performance, 6. Time Complexity & 7. Space Complexity */}
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-xl border border-white/[0.07] bg-[#090d16]/80 p-4">
-                <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
-                  <Gauge className="h-3.5 w-3.5 text-indigo-400" />
+              <div className="rounded-xl border border-white/[0.07] bg-[var(--surface-elevated)]/80 p-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+                  <Gauge className="h-3.5 w-3.5 text-[#cede62]" />
                   Performance Analysis
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-200 sm:text-sm">
+                <p className="mt-2 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
                   {result.performanceAnalysis}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-white/[0.07] bg-[#090d16]/80 p-4">
-                <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
-                  <Clock className="h-3.5 w-3.5 text-cyan-400" />
+              <div className="rounded-xl border border-white/[0.07] bg-[var(--surface-elevated)]/80 p-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+                  <Clock className="h-3.5 w-3.5 text-[#cede62]" />
                   Time Complexity
                 </div>
-                <p className="mt-2 font-mono text-xs leading-relaxed text-zinc-100 sm:text-sm">
+                <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
                   {result.timeComplexity}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-white/[0.07] bg-[#090d16]/80 p-4">
-                <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
-                  <HardDrive className="h-3.5 w-3.5 text-emerald-400" />
+              <div className="rounded-xl border border-white/[0.07] bg-[var(--surface-elevated)]/80 p-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+                  <HardDrive className="h-3.5 w-3.5 text-[#cede62]" />
                   Space Complexity
                 </div>
-                <p className="mt-2 font-mono text-xs leading-relaxed text-zinc-100 sm:text-sm">
+                <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
                   {result.spaceComplexity}
                 </p>
               </div>
@@ -462,13 +462,13 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
 
             {/* 3. Potential Bugs */}
             <div className="space-y-3">
-              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-300">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#f08080]">
                 <Bug className="h-3.5 w-3.5" />
                 Potential Bugs ({result.potentialBugs.length})
               </div>
               {result.potentialBugs.length === 0 ? (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] px-4 py-3 text-xs text-emerald-200">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                <div className="flex items-center gap-2 rounded-xl border border-[#cede62]/30 bg-[#cede62]/[0.04] px-4 py-3 text-xs text-[#cede62]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#cede62]" />
                   No actual bugs detected in this snippet.
                 </div>
               ) : (
@@ -482,13 +482,13 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
 
             {/* 4. Security Findings */}
             <div className="space-y-3">
-              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#c8a86b]">
                 <ShieldAlert className="h-3.5 w-3.5" />
                 Security Findings ({result.securityFindings.length})
               </div>
               {result.securityFindings.length === 0 ? (
-                <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-xs text-zinc-400">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-500" />
+                <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-xs text-[var(--text-secondary)]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                   No security vulnerabilities detected in this snippet.
                 </div>
               ) : (
@@ -502,14 +502,14 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
 
             {/* 8. Code Quality Improvements */}
             <div className="space-y-3">
-              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#cede62]">
                 <Wrench className="h-3.5 w-3.5" />
                 Code Quality Improvements (
                 {result.codeQualityImprovements.length})
               </div>
               {result.codeQualityImprovements.length === 0 ? (
-                <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-xs text-zinc-400">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-zinc-500" />
+                <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-xs text-[var(--text-secondary)]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                   No code quality improvements needed.
                 </div>
               ) : (
@@ -524,18 +524,18 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
             {/* 9. Improved Code (only when useful) */}
             {result.improvedCodeExample ? (
               <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#07090f]">
-                <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#0b0f17] px-4 py-2.5">
-                  <span className="font-mono text-xs font-medium text-zinc-300">
+                <div className="flex items-center justify-between border-b border-white/[0.06] bg-[var(--surface-elevated)] px-4 py-2.5">
+                  <span className="font-mono text-xs font-medium text-[var(--text-secondary)]">
                     Improved {language} Example
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyImprovedCode}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-zinc-300 transition hover:bg-white/[0.08]"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-[var(--text-secondary)] transition hover:bg-white/[0.08]"
                   >
                     {copied ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        <Check className="h-3.5 w-3.5 text-[#cede62]" />
                         Copied
                       </>
                     ) : (
@@ -546,16 +546,16 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
                     )}
                   </button>
                 </div>
-                <p className="border-b border-white/[0.05] bg-[#090d16]/60 px-4 py-2 text-xs text-zinc-400">
+                <p className="border-b border-white/[0.05] bg-[var(--surface-elevated)]/60 px-4 py-2 text-xs text-[var(--text-secondary)]">
                   {result.improvedCodeExplanation}
                 </p>
-                <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-zinc-200">
+                <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)]">
                   <code>{result.improvedCodeExample}</code>
                 </pre>
               </div>
             ) : (
-              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-xs text-zinc-400">
-                <strong className="text-zinc-200">Improved Code:</strong>{" "}
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 text-xs text-[var(--text-secondary)]">
+                <strong className="text-[var(--text-primary)]">Improved Code:</strong>{" "}
                 {result.improvedCodeExplanation}
               </div>
             )}

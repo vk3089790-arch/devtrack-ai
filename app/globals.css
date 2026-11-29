@@ -1,33 +1,41 @@
 @import "tailwindcss";
 
 :root {
+  /* ── Haulix-inspired Design Tokens ── */
+
   /* Core Surfaces */
-  --background: #050608;
-  --foreground: #f4f4f5;
-  --surface: #0a0c10;
-  --surface-elevated: #10131a;
-  --surface-hover: #161a24;
+  --background: #040404;
+  --foreground: #f4f4f4;
+  --surface: #0c0c0b;
+  --surface-elevated: #141412;
+  --surface-hover: #1c1c19;
 
   /* Text Hierarchy */
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text-primary: #f4f4f4;
+  --text-secondary: #9e9f9f;
+  --text-muted: #5c5c5b;
 
   /* Borders */
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(244, 244, 244, 0.07);
+  --border-strong: rgba(244, 244, 244, 0.14);
 
-  /* Semantic Accents */
-  --accent-primary: #8b5cf6;
-  --accent-secondary: #3b82f6;
-  --accent-success: #10b981;
-  --accent-warning: #f59e0b;
-  --accent-danger: #f43f5e;
+  /* Haulix Accent Palette */
+  --accent-lime: #cede62;
+  --accent-olive: #8a852b;
+  --accent-brown: #523a19;
+  --accent-muted: #5c5c5b;
+  --accent-danger: #c44444;
+
+  /* Legacy alias vars (preserved for Recharts / external use) */
+  --accent-primary: #8a852b;
+  --accent-secondary: #cede62;
+  --accent-success: #cede62;
+  --accent-warning: #c8a86b;
 
   /* Layout & Elevation */
-  --radius-card: 0.75rem;
-  --radius-control: 0.5rem;
-  --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
+  --radius-card: 0.5rem;
+  --radius-control: 0.375rem;
+  --shadow-card: 0 1px 0 0 rgba(244, 244, 244, 0.03) inset;
   --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -80,9 +88,9 @@ body {
   background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #2a2a28;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #3a3a38;
 }

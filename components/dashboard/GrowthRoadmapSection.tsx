@@ -158,7 +158,7 @@ export function GrowthRoadmapSection({
       <CardHeader className="sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Compass className="h-4 w-4 text-emerald-400" />
+            <Compass className="h-4 w-4 text-[#cede62]" />
             <CardTitle>AI Growth Roadmap</CardTitle>
             <Badge variant="emerald">
               <Sparkles className="h-3 w-3" />
@@ -180,12 +180,12 @@ export function GrowthRoadmapSection({
 
         {aiRoadmap && (
           <div className="mt-3 text-right sm:mt-0">
-            <p className="font-mono text-xs text-zinc-200">
+            <p className="font-mono text-xs text-[var(--text-primary)]">
               {completedCount}/4 weeks completed
             </p>
             <div className="mt-1 h-1.5 w-32 overflow-hidden rounded-full bg-white/[0.06]">
               <div
-                className="h-full rounded-full bg-emerald-400 transition-all duration-300"
+                className="h-full rounded-full bg-[#cede62] transition-all duration-300"
                 style={{ width: `${(completedCount / 4) * 100}%` }}
               />
             </div>
@@ -196,13 +196,13 @@ export function GrowthRoadmapSection({
       <CardContent className="space-y-6">
         <form
           onSubmit={handleGenerate}
-          className="rounded-xl border border-white/[0.08] bg-[#090d16]/80 p-4 sm:p-5"
+          className="rounded-xl border border-white/[0.08] bg-[var(--surface-elevated)]/80 p-4 sm:p-5"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="roadmap-skills"
-                className="block text-xs font-medium text-zinc-300"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Current Skills
               </label>
@@ -215,14 +215,14 @@ export function GrowthRoadmapSection({
                   if (error) setError(null);
                 }}
                 placeholder="e.g. TypeScript, React, Node.js, SQL"
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#07090f] px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-indigo-500/60 focus:outline-none sm:text-sm"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#07090f] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-zinc-600 focus:border-[#8a852b]/30 focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor="roadmap-role"
-                className="block text-xs font-medium text-zinc-300"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Target Role
               </label>
@@ -235,14 +235,14 @@ export function GrowthRoadmapSection({
                   if (error) setError(null);
                 }}
                 placeholder="e.g. Backend Engineering Intern"
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#07090f] px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-indigo-500/60 focus:outline-none sm:text-sm"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#07090f] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-zinc-600 focus:border-[#8a852b]/30 focus:outline-none sm:text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor="roadmap-level"
-                className="block text-xs font-medium text-zinc-300"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Experience Level
               </label>
@@ -250,7 +250,7 @@ export function GrowthRoadmapSection({
                 id="roadmap-level"
                 value={experienceLevel}
                 onChange={(e) => setExperienceLevel(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#07090f] px-3 py-2 text-xs text-zinc-100 focus:border-indigo-500/60 focus:outline-none sm:text-sm"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#07090f] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[#8a852b]/30 focus:outline-none sm:text-sm"
               >
                 {EXPERIENCE_LEVELS.map((level) => (
                   <option key={level} value={level}>
@@ -263,7 +263,7 @@ export function GrowthRoadmapSection({
             <div>
               <label
                 htmlFor="roadmap-hours"
-                className="block text-xs font-medium text-zinc-300"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Weekly Learning Hours
               </label>
@@ -277,13 +277,13 @@ export function GrowthRoadmapSection({
                   setWeeklyHours(e.target.value);
                   if (error) setError(null);
                 }}
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#07090f] px-3 py-2 font-mono text-xs text-zinc-100 focus:border-indigo-500/60 focus:outline-none sm:text-sm"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#07090f] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:border-[#8a852b]/30 focus:outline-none sm:text-sm"
               />
             </div>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-[var(--text-muted)]">
               {githubContext
                 ? `Using @${githubContext.username}'s public profile & ${githubContext.repositories.length} recent repos alongside your inputs.`
                 : "Produces 4 progressive weeks tailored to your skills, role, and weekly hours."}
@@ -291,7 +291,7 @@ export function GrowthRoadmapSection({
             <button
               type="submit"
               disabled={isLoading || isCooldownActive}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 shadow-sm shadow-emerald-500/20 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#cede62] px-4 py-2 text-xs font-semibold text-zinc-950 shadow-sm shadow-emerald-500/20 transition hover:bg-[#cede62] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
             >
               {isLoading ? (
                 <>
@@ -316,21 +316,21 @@ export function GrowthRoadmapSection({
         )}
 
         {error && !cooldown && (
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200 sm:text-sm">
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-[#c44]/30 bg-[#c44]/10 p-4 text-xs text-[#f08080] sm:text-sm">
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#f08080]" />
               <div>
-                <p className="font-semibold text-rose-100">
+                <p className="font-semibold text-[#f08080]">
                   Unable to generate roadmap
                 </p>
-                <p className="mt-0.5 text-rose-200/90">{error}</p>
+                <p className="mt-0.5 text-[#f08080]/90">{error}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => void submitRoadmap()}
               disabled={isLoading}
-              className="shrink-0 rounded-md border border-rose-400/30 bg-rose-500/15 px-2.5 py-1 text-xs font-medium text-rose-100 hover:bg-rose-500/25 disabled:opacity-50"
+              className="shrink-0 rounded-md border border-[#c44]/30 bg-[#c44]/10 px-2.5 py-1 text-xs font-medium text-[#f08080] hover:bg-[#c44]/10 disabled:opacity-50"
             >
               Retry
             </button>
@@ -339,12 +339,12 @@ export function GrowthRoadmapSection({
 
         {isLoading && (
           <div className="space-y-4">
-            <div className="h-28 rounded-xl border border-white/[0.06] bg-[#090d16]/70 p-4 animate-pulse" />
+            <div className="h-28 rounded-xl border border-white/[0.06] bg-[var(--surface-elevated)]/70 p-4 animate-pulse" />
             <div className="grid gap-4 md:grid-cols-2">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-48 rounded-xl border border-white/[0.06] bg-[#090d16]/70 p-4 animate-pulse"
+                  className="h-48 rounded-xl border border-white/[0.06] bg-[var(--surface-elevated)]/70 p-4 animate-pulse"
                 />
               ))}
             </div>
@@ -354,11 +354,11 @@ export function GrowthRoadmapSection({
         {!isLoading && aiRoadmap && (
           <div className="space-y-5">
             {/* Why this roadmap? */}
-            <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.05] p-4 sm:p-5">
+            <div className="rounded-xl border border-[#8a852b]/30 bg-[#8a852b]/[0.05] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Info className="h-4 w-4 text-indigo-400" />
-                  <h3 className="text-sm font-semibold text-zinc-100">
+                  <Info className="h-4 w-4 text-[#cede62]" />
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     Why this roadmap?
                   </h3>
                 </div>
@@ -369,13 +369,13 @@ export function GrowthRoadmapSection({
                 </Badge>
               </div>
 
-              <p className="mt-2 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+              <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                 {aiRoadmap.analysis.whyThisRoadmap}
               </p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                <div className="rounded-lg border border-white/[0.06] bg-[#090d16]/70 p-3">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                <div className="rounded-lg border border-white/[0.06] bg-[var(--surface-elevated)]/70 p-3">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#cede62]">
                     Demonstrated in GitHub Repos
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -383,28 +383,28 @@ export function GrowthRoadmapSection({
                       aiRoadmap.analysis.strongestTechnologies.map((tech) => (
                         <span
                           key={tech}
-                          className="rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] text-emerald-200"
+                          className="rounded border border-[#cede62]/30 bg-[#cede62]/10 px-2 py-0.5 font-mono text-[11px] text-[#cede62]"
                         >
                           {tech}
                         </span>
                       ))
                     ) : (
-                      <span className="text-xs text-zinc-500">
+                      <span className="text-xs text-[var(--text-muted)]">
                         None detected
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-white/[0.06] bg-[#090d16]/70 p-3">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
+                <div className="rounded-lg border border-white/[0.06] bg-[var(--surface-elevated)]/70 p-3">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#cede62]">
                     Entered / Active Skills
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {aiRoadmap.analysis.currentlyUsing.map((skill) => (
                       <span
                         key={skill}
-                        className="rounded border border-cyan-500/25 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] text-cyan-200"
+                        className="rounded border border-[#8a852b]/30 bg-[#8a852b]/10 px-2 py-0.5 font-mono text-[11px] text-[#cede62]"
                       >
                         {skill}
                       </span>
@@ -412,8 +412,8 @@ export function GrowthRoadmapSection({
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-white/[0.06] bg-[#090d16]/70 p-3">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                <div className="rounded-lg border border-white/[0.06] bg-[var(--surface-elevated)]/70 p-3">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#c8a86b]">
                     Missing for Target Role
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -421,13 +421,13 @@ export function GrowthRoadmapSection({
                       aiRoadmap.analysis.missingSkills.map((gap) => (
                         <span
                           key={gap}
-                          className="rounded border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-200"
+                          className="rounded border border-[#523a19]/50 bg-[#523a19]/20 px-2 py-0.5 font-mono text-[11px] text-[#c8a86b]"
                         >
                           {gap}
                         </span>
                       ))
                     ) : (
-                      <span className="text-xs text-zinc-500">
+                      <span className="text-xs text-[var(--text-muted)]">
                         Core skills covered
                       </span>
                     )}
@@ -439,14 +439,14 @@ export function GrowthRoadmapSection({
                 aiRoadmap.analysis.nextLevelProjects.length > 0) && (
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {aiRoadmap.analysis.improvementAreas.length > 0 && (
-                    <div className="rounded-lg border border-white/[0.06] bg-[#090d16]/60 p-3">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <div className="rounded-lg border border-white/[0.06] bg-[var(--surface-elevated)]/60 p-3">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                         Practical Improvement Areas
                       </p>
-                      <ul className="mt-1.5 space-y-1 text-xs text-zinc-300">
+                      <ul className="mt-1.5 space-y-1 text-xs text-[var(--text-secondary)]">
                         {aiRoadmap.analysis.improvementAreas.map((area) => (
                           <li key={area} className="flex items-start gap-1.5">
-                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-indigo-400" />
+                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#8a852b]" />
                             <span>{area}</span>
                           </li>
                         ))}
@@ -455,14 +455,14 @@ export function GrowthRoadmapSection({
                   )}
 
                   {aiRoadmap.analysis.nextLevelProjects.length > 0 && (
-                    <div className="rounded-lg border border-white/[0.06] bg-[#090d16]/60 p-3">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <div className="rounded-lg border border-white/[0.06] bg-[var(--surface-elevated)]/60 p-3">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                         Next-Level Project Ideas
                       </p>
-                      <ul className="mt-1.5 space-y-1 text-xs text-zinc-300">
+                      <ul className="mt-1.5 space-y-1 text-xs text-[var(--text-secondary)]">
                         {aiRoadmap.analysis.nextLevelProjects.map((proj) => (
                           <li key={proj} className="flex items-start gap-1.5">
-                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-emerald-400" />
+                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#cede62]" />
                             <span>{proj}</span>
                           </li>
                         ))}
@@ -482,23 +482,23 @@ export function GrowthRoadmapSection({
                     key={week.weekNumber}
                     className={`flex flex-col justify-between rounded-xl border p-5 transition ${
                       isDone
-                        ? "border-emerald-500/30 bg-emerald-500/[0.04]"
-                        : "border-white/[0.08] bg-[#090d16]/80"
+                        ? "border-[#cede62]/30 bg-[#cede62]/[0.04]"
+                        : "border-white/[0.08] bg-[var(--surface-elevated)]/80"
                     }`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-400">
+                            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#cede62]">
                               Week {week.weekNumber}
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
+                            <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
                               <Clock className="h-3 w-3" />
                               {week.estimatedHours}
                             </span>
                           </div>
-                          <h4 className="mt-1.5 text-base font-semibold text-zinc-100">
+                          <h4 className="mt-1.5 text-base font-semibold text-[var(--text-primary)]">
                             {week.title}
                           </h4>
                         </div>
@@ -507,8 +507,8 @@ export function GrowthRoadmapSection({
                           onClick={() => toggleWeekDone(week.weekNumber)}
                           className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${
                             isDone
-                              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                              : "border-white/10 bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
+                              ? "border-[#cede62]/30 bg-[#cede62]/10 text-[#cede62]"
+                              : "border-white/10 bg-white/[0.04] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           }`}
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -518,17 +518,17 @@ export function GrowthRoadmapSection({
 
                       {/* Learning Objectives */}
                       <div className="mt-4">
-                        <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                          <Target className="h-3 w-3 text-cyan-400" />
+                        <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                          <Target className="h-3 w-3 text-[#cede62]" />
                           Learning Objectives
                         </p>
                         <ul className="mt-2 space-y-1.5">
                           {week.learningObjectives.map((obj, idx) => (
                             <li
                               key={idx}
-                              className="flex items-start gap-2 text-xs leading-relaxed text-zinc-300"
+                              className="flex items-start gap-2 text-xs leading-relaxed text-[var(--text-secondary)]"
                             >
-                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8a852b]" />
                               <span>{obj}</span>
                             </li>
                           ))}
@@ -537,15 +537,15 @@ export function GrowthRoadmapSection({
 
                       {/* Topics to Study */}
                       <div className="mt-4">
-                        <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                          <BookOpen className="h-3 w-3 text-indigo-400" />
+                        <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                          <BookOpen className="h-3 w-3 text-[#cede62]" />
                           Topics to Study
                         </p>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {week.topicsToStudy.map((topic, idx) => (
                             <span
                               key={idx}
-                              className="rounded border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-zinc-300"
+                              className="rounded border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]"
                             >
                               {topic}
                             </span>
@@ -557,20 +557,20 @@ export function GrowthRoadmapSection({
                     {/* Practical Task & Measurable Outcome */}
                     <div className="mt-4 space-y-2.5 border-t border-white/[0.06] pt-4">
                       <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
-                        <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                        <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#c8a86b]">
                           <Hammer className="h-3 w-3" />
                           Practical Task
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed text-zinc-200">
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-primary)]">
                           {week.practicalTask}
                         </p>
                       </div>
 
-                      <div className="rounded-lg border border-emerald-500/15 bg-emerald-500/[0.04] p-3">
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                      <div className="rounded-lg border border-[#cede62]/30 bg-[#cede62]/[0.04] p-3">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#cede62]">
                           Measurable Outcome
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed text-zinc-200">
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-primary)]">
                           {week.measurableOutcome}
                         </p>
                       </div>
@@ -586,7 +586,7 @@ export function GrowthRoadmapSection({
         {!isLoading && !aiRoadmap && milestones.length > 0 && (
           <div className="space-y-3 border-t border-white/[0.06] pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
                 Sample Preview (Static Example — Not AI-Generated)
               </p>
               <Badge variant="default">Static Placeholder</Badge>
@@ -595,15 +595,15 @@ export function GrowthRoadmapSection({
               {milestones.map((m) => (
                 <div
                   key={m.id}
-                  className="rounded-xl border border-dashed border-white/[0.08] bg-[#090d16]/50 p-4"
+                  className="rounded-xl border border-dashed border-white/[0.08] bg-[var(--surface-elevated)]/50 p-4"
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
                     {m.phase}
                   </p>
-                  <h4 className="mt-1 text-sm font-semibold text-zinc-200">
+                  <h4 className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                     {m.title}
                   </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {m.description}
                   </p>
                 </div>

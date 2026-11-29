@@ -322,7 +322,7 @@ export function RepositoryList({
               batchProgress.running ||
               pendingOrFailedCount === 0
             }
-            className="inline-flex items-center gap-1.5 self-start rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 self-start rounded-lg bg-[#8a852b] px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-[#8a852b]/20 transition hover:bg-[#8a852b] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {batchProgress.running ? (
               <>
@@ -350,8 +350,8 @@ export function RepositoryList({
                 onClick={() => setFilter(opt)}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
                   active
-                    ? "border border-indigo-500/30 bg-indigo-500/20 text-indigo-200"
-                    : "border border-white/[0.06] bg-white/[0.02] text-zinc-400 hover:text-zinc-200"
+                    ? "border border-[#8a852b]/30 bg-[#8a852b]/10 text-[#cede62]"
+                    : "border border-white/[0.06] bg-white/[0.02] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {opt}{" "}
@@ -373,16 +373,16 @@ export function RepositoryList({
         )}
 
         {batchProgress.stoppedMessage && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#523a19]/50 bg-[#523a19]/20 px-3 py-2 text-xs text-[#c8a86b]">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#c8a86b]" />
               <span>{batchProgress.stoppedMessage}</span>
             </div>
             {pendingOrFailedCount > 0 && !batchProgress.running && (
               <button
                 type="button"
                 onClick={handleAnalyzeAll}
-                className="inline-flex items-center gap-1 rounded-md border border-amber-400/30 bg-amber-500/20 px-2.5 py-1 text-[11px] font-medium text-amber-100 hover:bg-amber-500/30"
+                className="inline-flex items-center gap-1 rounded-md border border-[#523a19]/50 bg-[#523a19]/20 px-2.5 py-1 text-[11px] font-medium text-[#c8a86b] hover:bg-[#523a19]/20"
               >
                 <Play className="h-3 w-3" />
                 Resume Analysis
@@ -392,30 +392,30 @@ export function RepositoryList({
         )}
 
         {/* Status legend */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-white/[0.05] bg-white/[0.02] px-3 py-2 text-[11px] text-zinc-400">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-white/[0.05] bg-white/[0.02] px-3 py-2 text-[11px] text-[var(--text-secondary)]">
           <span>
-            <strong className="text-zinc-200">Pending:</strong> Not yet analyzed
+            <strong className="text-[var(--text-primary)]">Pending:</strong> Not yet analyzed
           </span>
           <span>
-            <strong className="text-emerald-300">Reviewed:</strong> Passed AI
+            <strong className="text-[#cede62]">Reviewed:</strong> Passed AI
             review
           </span>
           <span>
-            <strong className="text-amber-300">Needs Attention:</strong> Issues
+            <strong className="text-[#c8a86b]">Needs Attention:</strong> Issues
             flagged
           </span>
           <span>
-            <strong className="text-rose-300">Failed:</strong> Analysis error
+            <strong className="text-[#f08080]">Failed:</strong> Analysis error
           </span>
         </div>
 
         {filteredRepos.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-4 py-10 text-center">
-            <FolderGit2 className="h-6 w-6 text-zinc-500" />
-            <p className="mt-2 text-sm font-medium text-zinc-300">
+            <FolderGit2 className="h-6 w-6 text-[var(--text-muted)]" />
+            <p className="mt-2 text-sm font-medium text-[var(--text-secondary)]">
               No repositories marked &ldquo;{filter}&rdquo;
             </p>
-            <p className="mt-1 max-w-sm text-xs text-zinc-500">
+            <p className="mt-1 max-w-sm text-xs text-[var(--text-muted)]">
               {filter === "Reviewed" || filter === "Needs Attention"
                 ? "Click Analyze on any repository or use Analyze All to run Gemini inspection."
                 : "No repositories match this filter."}
@@ -423,7 +423,7 @@ export function RepositoryList({
             <button
               type="button"
               onClick={() => setFilter("All")}
-              className="mt-3 text-xs text-indigo-400 hover:text-indigo-300"
+              className="mt-3 text-xs text-[#cede62] hover:text-[#cede62]"
             >
               Show all repositories ({counts.All})
             </button>
@@ -439,7 +439,7 @@ export function RepositoryList({
             return (
               <div
                 key={repo.id}
-                className="group rounded-xl border border-white/[0.07] bg-[#090d16]/75 p-4 transition hover:border-white/[0.15] hover:bg-[#0c121e]"
+                className="group rounded-xl border border-white/[0.07] bg-[var(--surface-elevated)]/75 p-4 transition hover:border-white/[0.15] hover:bg-[#0c121e]"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -447,7 +447,7 @@ export function RepositoryList({
                       href={repo.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-zinc-100 hover:text-indigo-300"
+                      className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-[var(--text-primary)] hover:text-[#cede62]"
                     >
                       {repo.name}
                       <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-100" />
@@ -471,22 +471,22 @@ export function RepositoryList({
                           status === "Reviewed" || status === "Needs Attention"
                         )
                       }
-                      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition hover:bg-white/[0.09] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition hover:bg-white/[0.09] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {status === "Failed" ? (
                         <>
-                          <RefreshCw className="h-3 w-3 text-rose-300" />
+                          <RefreshCw className="h-3 w-3 text-[#f08080]" />
                           Retry
                         </>
                       ) : status === "Reviewed" ||
                         status === "Needs Attention" ? (
                         <>
-                          <RefreshCw className="h-3 w-3 text-indigo-300" />
+                          <RefreshCw className="h-3 w-3 text-[#cede62]" />
                           Re-analyze
                         </>
                       ) : (
                         <>
-                          <Sparkles className="h-3 w-3 text-indigo-300" />
+                          <Sparkles className="h-3 w-3 text-[#cede62]" />
                           Analyze
                         </>
                       )}
@@ -502,7 +502,7 @@ export function RepositoryList({
                           }))
                         }
                         aria-label="Toggle review details"
-                        className="rounded-md border border-white/10 bg-white/[0.03] p-1 text-zinc-400 hover:text-zinc-200"
+                        className="rounded-md border border-white/10 bg-white/[0.03] p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       >
                         {isExpanded ? (
                           <ChevronUp className="h-3.5 w-3.5" />
@@ -514,12 +514,12 @@ export function RepositoryList({
                   </div>
                 </div>
 
-                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                   {repo.description}
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--text-secondary)]">
                     <span className="inline-flex items-center gap-1.5">
                       <span
                         className="h-2.5 w-2.5 rounded-full"
@@ -528,14 +528,14 @@ export function RepositoryList({
                       {repo.language}
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono">
-                      <Star className="h-3.5 w-3.5 text-zinc-500" />
+                      <Star className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                       {repo.stars}
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono">
-                      <GitFork className="h-3.5 w-3.5 text-zinc-500" />
+                      <GitFork className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                       {repo.forks}
                     </span>
-                    <span className="text-zinc-500">
+                    <span className="text-[var(--text-muted)]">
                       Updated {repo.updatedAt}
                     </span>
                   </div>
@@ -544,7 +544,7 @@ export function RepositoryList({
                     {repo.topics.slice(0, 3).map((topic) => (
                       <span
                         key={topic}
-                        className="rounded border border-white/[0.06] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400"
+                        className="rounded border border-white/[0.06] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]"
                       >
                         {topic}
                       </span>
@@ -554,8 +554,8 @@ export function RepositoryList({
 
                 {/* Expandable AI review details */}
                 {isExpanded && state?.error && (
-                  <div className="mt-3 flex items-start gap-2 rounded-lg border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-200">
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
+                  <div className="mt-3 flex items-start gap-2 rounded-lg border border-[#c44]/30 bg-[#c44]/10 p-3 text-xs text-[#f08080]">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f08080]" />
                     <span>{state.error}</span>
                   </div>
                 )}
@@ -563,7 +563,7 @@ export function RepositoryList({
                 {isExpanded && state?.result && (
                   <div className="mt-3 space-y-3 rounded-lg border border-white/[0.07] bg-[#07090f]/90 p-3.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="leading-relaxed text-zinc-200">
+                      <p className="leading-relaxed text-[var(--text-primary)]">
                         {state.result.summary}
                       </p>
                       {reusedRepos[repo.name] && (
@@ -572,13 +572,13 @@ export function RepositoryList({
                     </div>
 
                     {state.result.analyzedFiles.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400">
-                        <FileCode2 className="h-3.5 w-3.5 text-indigo-400" />
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                        <FileCode2 className="h-3.5 w-3.5 text-[#cede62]" />
                         <span>Inspected:</span>
                         {state.result.analyzedFiles.map((f) => (
                           <span
                             key={f}
-                            className="rounded bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-zinc-300"
+                            className="rounded bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]"
                           >
                             {f}
                           </span>
@@ -591,27 +591,27 @@ export function RepositoryList({
                         state.result.inspectionScope
                       );
                       return (
-                        <div className="space-y-1 rounded-md border border-white/[0.06] bg-white/[0.02] px-2.5 py-2 text-[11px] text-zinc-400">
+                        <div className="space-y-1 rounded-md border border-white/[0.06] bg-white/[0.02] px-2.5 py-2 text-[11px] text-[var(--text-secondary)]">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="font-medium text-zinc-300">
+                            <p className="font-medium text-[var(--text-secondary)]">
                               {scopeSummary.coverageLine}
                             </p>
-                            <span className="font-mono text-[10px] text-zinc-400">
+                            <span className="font-mono text-[10px] text-[var(--text-secondary)]">
                               {scopeSummary.readmeStatus}
                             </span>
                           </div>
                           {scopeSummary.truncatedNote && (
-                            <p className="text-amber-300/90">
+                            <p className="text-[#c8a86b]/90">
                               {scopeSummary.truncatedNote}
                             </p>
                           )}
                           {scopeSummary.inaccessibleNote && (
-                            <p className="text-rose-300/90">
+                            <p className="text-[#f08080]/90">
                               {scopeSummary.inaccessibleNote}
                             </p>
                           )}
                           {scopeSummary.partialLimitationNote && (
-                            <p className="text-zinc-400">
+                            <p className="text-[var(--text-secondary)]">
                               {scopeSummary.partialLimitationNote}
                             </p>
                           )}
@@ -621,13 +621,13 @@ export function RepositoryList({
 
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#cede62]">
                           Strengths
                         </p>
-                        <ul className="mt-1.5 space-y-1 text-zinc-300">
+                        <ul className="mt-1.5 space-y-1 text-[var(--text-secondary)]">
                           {state.result.strengths.map((s, idx) => (
                             <li key={idx} className="flex items-start gap-1.5">
-                              <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-400" />
+                              <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-[#cede62]" />
                               <span>{s}</span>
                             </li>
                           ))}
@@ -635,7 +635,7 @@ export function RepositoryList({
                       </div>
 
                       <div>
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#c8a86b]">
                           Findings ({state.result.findings?.length ?? state.result.issues.length})
                         </p>
                         {state.result.findings &&
@@ -647,39 +647,39 @@ export function RepositoryList({
                                 className="rounded border border-white/[0.06] bg-white/[0.02] p-2"
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-1">
-                                  <span className="font-semibold text-zinc-100">
+                                  <span className="font-semibold text-[var(--text-primary)]">
                                     {f.title}
                                   </span>
-                                  <span className="font-mono text-[10px] text-indigo-300">
+                                  <span className="font-mono text-[10px] text-[#cede62]">
                                     {f.category} · {f.severity}
                                   </span>
                                 </div>
-                                <p className="mt-0.5 font-mono text-[10px] text-zinc-400">
+                                <p className="mt-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
                                   {f.filePath} · {f.lineOrLocation}
                                 </p>
-                                <p className="mt-1 text-zinc-300">
+                                <p className="mt-1 text-[var(--text-secondary)]">
                                   {f.explanation}
                                 </p>
-                                <p className="mt-1 text-emerald-300/90">
+                                <p className="mt-1 text-[#cede62]/90">
                                   Fix: {f.recommendedFix}
                                 </p>
                               </div>
                             ))}
                           </div>
                         ) : (
-                          <ul className="mt-1.5 space-y-1 text-zinc-300">
+                          <ul className="mt-1.5 space-y-1 text-[var(--text-secondary)]">
                             {state.result.issues.length > 0 ? (
                               state.result.issues.map((issue, idx) => (
                                 <li
                                   key={idx}
                                   className="flex items-start gap-1.5"
                                 >
-                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c8a86b]" />
                                   <span>{issue}</span>
                                 </li>
                               ))
                             ) : (
-                              <li className="text-zinc-500">
+                              <li className="text-[var(--text-muted)]">
                                 No critical issues flagged.
                               </li>
                             )}

@@ -26,7 +26,7 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>Language Distribution</CardTitle>
-          <span className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 font-mono text-[10px] text-indigo-300">
+          <span className="rounded border border-[#8a852b]/30 bg-[#8a852b]/10 px-2 py-0.5 font-mono text-[10px] text-[#cede62]">
             GitHub Live
           </span>
         </div>
@@ -39,9 +39,9 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
 
       <CardContent className="flex flex-1 flex-col justify-between">
         {languages.length === 0 ? (
-          <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-4 text-center">
-            <PieChartIcon className="h-6 w-6 text-zinc-500" />
-            <p className="mt-2 text-xs text-zinc-400">
+          <div className="flex h-64 flex-col items-center justify-center rounded-[var(--radius-card)] border border-dashed border-[var(--border-strong)] px-4 text-center">
+            <PieChartIcon className="h-6 w-6 text-[var(--text-muted)]" />
+            <p className="mt-2 text-xs text-[var(--text-secondary)]">
               No detected primary languages found across fetched repositories.
             </p>
           </div>
@@ -59,7 +59,7 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
                     innerRadius={56}
                     outerRadius={84}
                     paddingAngle={3}
-                    stroke="rgba(7, 9, 15, 0.9)"
+                    stroke="rgba(4, 4, 4, 0.9)"
                     strokeWidth={2}
                   >
                     {languages.map((entry) => (
@@ -68,11 +68,11 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#0b0f17",
-                      border: "1px solid rgba(255,255,255,0.12)",
-                      borderRadius: "8px",
+                      backgroundColor: "#141412",
+                      border: "1px solid rgba(244,244,244,0.12)",
+                      borderRadius: "6px",
                       fontSize: "12px",
-                      color: "#f4f4f5",
+                      color: "#f4f4f4",
                     }}
                     formatter={(value) => [`${value}%`, "Share"]}
                   />
@@ -80,7 +80,7 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
               </ResponsiveContainer>
             </div>
 
-            <div className="mt-4 space-y-2.5 border-t border-white/[0.06] pt-4">
+            <div className="mt-4 space-y-2.5 border-t border-[var(--border-subtle)] pt-4">
               {languages.map((lang) => (
                 <div
                   key={lang.name}
@@ -91,20 +91,20 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
                       className="h-2.5 w-2.5 rounded-full"
                       style={{ backgroundColor: lang.color }}
                     />
-                    <span className="font-medium text-zinc-200">
+                    <span className="font-medium text-[var(--text-primary)]">
                       {lang.name}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 font-mono">
-                    <span className="text-zinc-500">{lang.bytesLabel}</span>
-                    <span className="w-9 text-right text-zinc-200">
+                    <span className="text-[var(--text-muted)]">{lang.bytesLabel}</span>
+                    <span className="w-9 text-right text-[var(--text-primary)]">
                       {lang.percentage}%
                     </span>
                   </div>
                 </div>
               ))}
 
-              <p className="pt-2 text-[11px] leading-relaxed text-zinc-500">
+              <p className="pt-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
                 Repositories without a GitHub-detected primary language
                 {languageMeta && languageMeta.excludedLanguageRepoCount > 0
                   ? ` (${languageMeta.excludedLanguageRepoCount})`

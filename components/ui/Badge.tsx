@@ -10,34 +10,39 @@ export type BadgeVariant =
   | "rose"
   | "cyan";
 
+// All variants mapped to Haulix palette — no blue/violet/indigo/cyan
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
   default:
-    "border-[var(--border-subtle)] bg-white/[0.04] text-zinc-300",
+    "border-[var(--border-subtle)] bg-white/[0.04] text-[var(--text-secondary)]",
+  // indigo/violet/blue/cyan → olive accent
   violet:
-    "border-violet-500/30 bg-violet-500/10 text-violet-300",
+    "border-[#8a852b]/40 bg-[#8a852b]/10 text-[#cede62]",
   blue:
-    "border-blue-500/30 bg-blue-500/10 text-blue-300",
+    "border-[#8a852b]/40 bg-[#8a852b]/10 text-[#cede62]",
   indigo:
-    "border-violet-500/30 bg-violet-500/10 text-violet-300",
-  emerald:
-    "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  amber:
-    "border-amber-500/30 bg-amber-500/10 text-amber-300",
-  rose:
-    "border-rose-500/30 bg-rose-500/10 text-rose-300",
+    "border-[#8a852b]/40 bg-[#8a852b]/10 text-[#cede62]",
   cyan:
-    "border-blue-500/30 bg-blue-500/10 text-blue-300",
+    "border-[#8a852b]/40 bg-[#8a852b]/10 text-[#cede62]",
+  // emerald → lime
+  emerald:
+    "border-[#cede62]/30 bg-[#cede62]/10 text-[#cede62]",
+  // amber → warm brown/tan
+  amber:
+    "border-[#523a19]/50 bg-[#523a19]/20 text-[#c8a86b]",
+  // rose → warm danger red
+  rose:
+    "border-[#c44]/30 bg-[#c44]/10 text-[#f08080]",
 };
 
 const DOT_CLASSES: Record<BadgeVariant, string> = {
-  default: "bg-zinc-400",
-  violet: "bg-violet-400",
-  blue: "bg-blue-400",
-  indigo: "bg-violet-400",
-  emerald: "bg-emerald-400",
-  amber: "bg-amber-400",
-  rose: "bg-rose-400",
-  cyan: "bg-blue-400",
+  default: "bg-[var(--text-muted)]",
+  violet: "bg-[#cede62]",
+  blue: "bg-[#cede62]",
+  indigo: "bg-[#cede62]",
+  cyan: "bg-[#cede62]",
+  emerald: "bg-[#cede62]",
+  amber: "bg-[#c8a86b]",
+  rose: "bg-[#f08080]",
 };
 
 interface BadgeProps {
@@ -55,7 +60,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium leading-4 ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-medium leading-4 ${VARIANT_CLASSES[variant]} ${className}`}
     >
       {dot && (
         <span

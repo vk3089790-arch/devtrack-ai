@@ -5,7 +5,7 @@ import { CtaSection, Footer } from "@/components/landing/CtaSection";
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#07090f]">
+    <div className="flex min-h-screen flex-col bg-[var(--background)] text-[var(--text-primary)]">
       <Navbar />
       <main className="flex-1">
         <HeroSection />

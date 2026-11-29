@@ -27,18 +27,18 @@ export function StateNotice({
     <Card
       className={
         isError
-          ? "border-rose-500/25 bg-rose-500/[0.03]"
+          ? "border-[#c44]/25 bg-[#c44]/[0.03]"
           : "border-dashed border-[var(--border-strong)]"
       }
     >
       <CardContent className="flex flex-col items-center justify-center py-12 text-center">
         <div
-          className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl border ${
+          className={`mb-4 flex h-11 w-11 items-center justify-center rounded-lg border ${
             isError
-              ? "border-rose-500/30 bg-rose-500/10 text-rose-400"
+              ? "border-[#c44]/30 bg-[#c44]/10 text-[#f08080]"
               : isLoading
-                ? "border-violet-500/30 bg-violet-500/10 text-violet-400"
-                : "border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-blue-400"
+                ? "border-[#8a852b]/40 bg-[#8a852b]/10 text-[#cede62]"
+                : "border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-muted)]"
           }`}
         >
           {isError ? (
