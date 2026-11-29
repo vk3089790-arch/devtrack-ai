@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, GitBranch, Search } from "lucide-react";
+import type { FormEvent } from "react";
 
 interface UsernameSearchProps {
   initialValue?: string;
@@ -48,21 +49,21 @@ export function UsernameSearch({
     <div className="w-full">
       <form
         onSubmit={handleSubmit}
-        className={`relative flex items-center rounded-xl border bg-[#0b0f17]/90 transition-all focus-within:border-indigo-500/60 focus-within:ring-2 focus-within:ring-indigo-500/20 ${
+        className={`relative flex items-center rounded-[var(--radius-card)] border bg-[var(--surface)] transition-colors duration-150 focus-within:border-[#cede62]/50 focus-within:ring-2 focus-within:ring-[#cede62]/15 ${
           validationError
-            ? "border-rose-500/50"
-            : "border-white/[0.1] hover:border-white/[0.18]"
-        } ${isHero ? "p-1.5 shadow-2xl shadow-indigo-950/30" : "p-1"}`}
+            ? "border-[#c44]/50"
+            : "border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+        } ${isHero ? "p-1.5 shadow-lg shadow-black/40" : "p-1"}`}
       >
         <div
-          className={`flex items-center text-zinc-400 ${
+          className={`flex items-center text-[var(--text-muted)] ${
             isHero ? "pl-3 pr-2" : "pl-2.5 pr-1.5"
           }`}
         >
           {isHero ? (
-            <GitBranch className="h-5 w-5 text-zinc-400" />
+            <GitBranch className="h-4 w-4 text-[var(--text-secondary)]" />
           ) : (
-            <Search className="h-4 w-4 text-zinc-400" />
+            <Search className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
           )}
         </div>
 
@@ -75,17 +76,15 @@ export function UsernameSearch({
           }}
           placeholder={placeholder}
           aria-label="GitHub username"
-          className={`w-full bg-transparent font-mono text-zinc-100 placeholder:font-sans placeholder:text-zinc-500 focus:outline-none ${
-            isHero ? "py-2.5 text-sm sm:text-base" : "py-1.5 text-xs sm:text-sm"
+          className={`w-full bg-transparent font-mono text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-muted)] focus:outline-none ${
+            isHero ? "py-2 text-sm sm:text-base" : "py-1.5 text-xs sm:text-sm"
           }`}
         />
 
         <button
           type="submit"
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-500 font-medium text-white transition hover:bg-indigo-400 active:scale-[0.99] ${
-            isHero
-              ? "px-4 py-2.5 text-sm shadow-sm shadow-indigo-500/25"
-              : "px-3 py-1.5 text-xs"
+          className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] bg-[#cede62] font-semibold text-[#040404] transition-colors duration-150 hover:bg-[#d8e870] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cede62]/40 ${
+            isHero ? "h-9 px-4 text-sm" : "h-7 px-3 text-xs"
           }`}
         >
           <span>{isHero ? "Analyze Profile" : "Analyze"}</span>
@@ -94,7 +93,7 @@ export function UsernameSearch({
       </form>
 
       {validationError && (
-        <p className="mt-2 text-left text-xs text-rose-400">
+        <p className="mt-2 text-left text-xs text-[#f08080]">
           {validationError}
         </p>
       )}

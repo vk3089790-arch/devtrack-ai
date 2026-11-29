@@ -463,13 +463,18 @@ function buildSkillProfile(
         ? "Observed Strength"
         : "Needs Attention";
 
+  const readmeSummary =
+    validReviews.length === 0
+      ? "No README evidence available yet."
+      : `${readmeCount}/${validReviews.length} reviewed snapshots include a README.`;
+
   const consistencyAssessment: DeveloperSkillAssessment = {
     category: "Repository Consistency",
     status: consistencyStatus,
     assessment:
       consistencyStatus === "Insufficient Evidence"
         ? "Need at least 2 repositories or reviews to evaluate cross-repository consistency."
-        : `${reposWithDesc}/${repositories.length} repositories have descriptions; ${readmeCount}/${validReviews.length} reviewed snapshots include a README.`,
+        : `${reposWithDesc}/${repositories.length} repositories have descriptions; ${readmeSummary}`,
     supportingEvidence:
       repositories.length > 0
         ? [

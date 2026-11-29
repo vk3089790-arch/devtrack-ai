@@ -185,24 +185,24 @@ export function GrowthIntelligenceSection({
       <CardHeader className="sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <GraduationCap className="h-4 w-4 text-indigo-400" />
+            <GraduationCap className="h-4 w-4 text-[#cede62]" />
             <CardTitle>Growth Intelligence</CardTitle>
             <Badge variant="indigo">Evidence-Based</Badge>
           </div>
           <CardDescription className="mt-1">
             Skill profile, historical trends, weekly goals, and targeted
             learning derived from{" "}
-            <span className="font-mono text-zinc-200">@{owner}</span>&apos;s
+            <span className="font-mono text-[var(--text-primary)]">@{owner}</span>&apos;s
             repository reviews and metadata
           </CardDescription>
         </div>
 
         {!loading && intelligence && (
           <div className="mt-2 flex flex-wrap items-center gap-2 self-start sm:mt-0">
-            <span className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-300">
+            <span className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]">
               {intelligence.analyzedReposCount} repos reviewed
             </span>
-            <span className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-400">
+            <span className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]">
               {intelligence.reviewSnapshotsCount} snapshots
             </span>
           </div>
@@ -211,7 +211,7 @@ export function GrowthIntelligenceSection({
 
       <CardContent className="space-y-6">
         {loading && (
-          <div className="space-y-3 rounded-xl border border-white/[0.06] bg-[#090d16]/70 p-5 animate-pulse">
+          <div className="space-y-3 rounded-xl border border-white/[0.06] bg-[var(--surface-elevated)]/70 p-5 animate-pulse">
             <div className="h-4 w-52 rounded bg-white/[0.08]" />
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="h-24 rounded-lg bg-white/[0.04]" />
@@ -223,8 +223,8 @@ export function GrowthIntelligenceSection({
         )}
 
         {!loading && error && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-200 sm:text-sm">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#c44]/30 bg-[#c44]/10 p-4 text-xs text-[#f08080] sm:text-sm">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#f08080]" />
             <span>{error}</span>
           </div>
         )}
@@ -234,12 +234,12 @@ export function GrowthIntelligenceSection({
             {/* 1. Developer Skill Profile */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#cede62]">
                   Developer Skill Profile
                 </p>
-                <div className="flex flex-wrap gap-2 text-[11px] text-zinc-400">
+                <div className="flex flex-wrap gap-2 text-[11px] text-[var(--text-secondary)]">
                   <span>
-                    <strong className="text-emerald-300">
+                    <strong className="text-[#cede62]">
                       {
                         intelligence.skillProfile.filter(
                           (s) => s.status === "Observed Strength"
@@ -250,7 +250,7 @@ export function GrowthIntelligenceSection({
                   </span>
                   <span>·</span>
                   <span>
-                    <strong className="text-amber-300">
+                    <strong className="text-[#c8a86b]">
                       {
                         intelligence.skillProfile.filter(
                           (s) => s.status === "Needs Attention"
@@ -261,7 +261,7 @@ export function GrowthIntelligenceSection({
                   </span>
                   <span>·</span>
                   <span>
-                    <strong className="text-zinc-300">
+                    <strong className="text-[var(--text-secondary)]">
                       {
                         intelligence.skillProfile.filter(
                           (s) => s.status === "Insufficient Evidence"
@@ -277,22 +277,22 @@ export function GrowthIntelligenceSection({
                 {intelligence.skillProfile.map((skill) => (
                   <div
                     key={skill.category}
-                    className="flex flex-col justify-between rounded-xl border border-white/[0.07] bg-[#090d16]/75 p-3.5"
+                    className="flex flex-col justify-between rounded-xl border border-white/[0.07] bg-[var(--surface-elevated)]/75 p-3.5"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="text-xs font-semibold text-zinc-100">
+                        <h4 className="text-xs font-semibold text-[var(--text-primary)]">
                           {skill.category}
                         </h4>
                         <Badge variant={SKILL_STATUS_BADGE[skill.status]}>
                           {skill.status}
                         </Badge>
                       </div>
-                      <p className="mt-2 text-[11px] leading-relaxed text-zinc-300">
+                      <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                         {skill.assessment}
                       </p>
                       {skill.supportingEvidence.length > 0 && (
-                        <ul className="mt-2 space-y-1 border-t border-white/[0.05] pt-2 text-[10px] text-zinc-400">
+                        <ul className="mt-2 space-y-1 border-t border-white/[0.05] pt-2 text-[10px] text-[var(--text-secondary)]">
                           {skill.supportingEvidence.slice(0, 2).map((ev, i) => (
                             <li key={i} className="truncate" title={ev}>
                               • {ev}
@@ -304,7 +304,7 @@ export function GrowthIntelligenceSection({
 
                     {skill.trend !== "Insufficient Data" && (
                       <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.05] pt-2 text-[10px]">
-                        <span className="text-zinc-500">Trend</span>
+                        <span className="text-[var(--text-muted)]">Trend</span>
                         <Badge variant={TREND_BADGE[skill.trend]}>
                           {skill.trend}
                         </Badge>
@@ -316,11 +316,11 @@ export function GrowthIntelligenceSection({
             </div>
 
             {/* 2. Growth Trends */}
-            <div className="space-y-3 rounded-xl border border-white/[0.07] bg-[#090d16]/75 p-4">
+            <div className="space-y-3 rounded-xl border border-white/[0.07] bg-[var(--surface-elevated)]/75 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4 text-cyan-400" />
-                  <h3 className="text-sm font-semibold text-zinc-100">
+                  <BarChart3 className="h-4 w-4 text-[#cede62]" />
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     Growth Trends
                   </h3>
                 </div>
@@ -335,7 +335,7 @@ export function GrowthIntelligenceSection({
                 </Badge>
               </div>
 
-              <p className="text-xs leading-relaxed text-zinc-300">
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 {intelligence.trends.explanation}
               </p>
 
@@ -354,23 +354,23 @@ export function GrowthIntelligenceSection({
                     return (
                       <div
                         key={period.label}
-                        className="rounded-lg border border-white/[0.06] bg-[#07090f]/80 p-3 text-xs"
+                        className="rounded-lg border border-white/[0.06] bg-[var(--background)]/80 p-3 text-xs"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-medium text-zinc-200">
+                          <span className="font-medium text-[var(--text-primary)]">
                             {period.label}
                           </span>
-                          <span className="font-mono text-[11px] text-cyan-300">
+                          <span className="font-mono text-[11px] text-[#cede62]">
                             {period.findingsPerReview} findings / review
                           </span>
                         </div>
                         <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
                           <div
-                            className="h-full rounded-full bg-indigo-500/80 transition-all"
+                            className="h-full rounded-full bg-[#8a852b]/10 transition-all"
                             style={{ width: `${barWidth}%` }}
                           />
                         </div>
-                        <div className="mt-2 flex flex-wrap justify-between gap-2 font-mono text-[10px] text-zinc-400">
+                        <div className="mt-2 flex flex-wrap justify-between gap-2 font-mono text-[10px] text-[var(--text-secondary)]">
                           <span>
                             {period.reviewCount} reviews ·{" "}
                             {period.uniqueRepoCount} repos
@@ -389,13 +389,13 @@ export function GrowthIntelligenceSection({
             {/* 3. Personalized Weekly Goals & 4. Learning Recommendations */}
             <div className="grid gap-5 lg:grid-cols-2">
               <div className="space-y-3">
-                <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#c8a86b]">
                   <Target className="h-3.5 w-3.5" />
                   Weekly Improvement Goals ({intelligence.weeklyGoals.length})
                 </div>
 
                 {intelligence.weeklyGoals.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-white/10 p-5 text-xs text-zinc-400">
+                  <div className="rounded-xl border border-dashed border-white/10 p-5 text-xs text-[var(--text-secondary)]">
                     No recurring or high-severity findings observed yet. Run AI
                     analysis on repositories above to generate evidence-backed
                     weekly goals.
@@ -410,11 +410,11 @@ export function GrowthIntelligenceSection({
                       return (
                         <div
                           key={goal.id}
-                          className="rounded-xl border border-white/[0.07] bg-[#090d16]/75 p-4 text-xs"
+                          className="rounded-xl border border-white/[0.07] bg-[var(--surface-elevated)]/75 p-4 text-xs"
                         >
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="space-y-1">
-                              <h4 className="text-sm font-semibold text-zinc-100">
+                              <h4 className="text-sm font-semibold text-[var(--text-primary)]">
                                 {goal.title}
                               </h4>
                               <div className="flex flex-wrap items-center gap-1.5">
@@ -439,7 +439,7 @@ export function GrowthIntelligenceSection({
                             </div>
                           </div>
 
-                          <p className="mt-2 leading-relaxed text-zinc-300">
+                          <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
                             {goal.explanation}
                           </p>
 
@@ -458,15 +458,15 @@ export function GrowthIntelligenceSection({
                                   className="flex w-full items-start gap-2 rounded-md px-1.5 py-1 text-left transition hover:bg-white/[0.04]"
                                 >
                                   {task.completed ? (
-                                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#cede62]" />
                                   ) : (
-                                    <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                                    <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
                                   )}
                                   <span
                                     className={
                                       task.completed
-                                        ? "text-zinc-500 line-through"
-                                        : "text-zinc-200"
+                                        ? "text-[var(--text-muted)] line-through"
+                                        : "text-[var(--text-primary)]"
                                     }
                                   >
                                     {task.label}
@@ -476,7 +476,7 @@ export function GrowthIntelligenceSection({
                             ))}
                           </ul>
 
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.05] pt-2 font-mono text-[10px] text-zinc-500">
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.05] pt-2 font-mono text-[10px] text-[var(--text-muted)]">
                             <span>
                               Evidence: {goal.evidence.slice(0, 2).join("; ")}
                             </span>
@@ -495,14 +495,14 @@ export function GrowthIntelligenceSection({
               </div>
 
               <div className="space-y-3">
-                <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+                <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#cede62]">
                   <BookOpen className="h-3.5 w-3.5" />
                   Targeted Learning Recommendations (
                   {intelligence.learningRecommendations.length})
                 </div>
 
                 {intelligence.learningRecommendations.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-white/10 p-5 text-xs text-zinc-400">
+                  <div className="rounded-xl border border-dashed border-white/10 p-5 text-xs text-[var(--text-secondary)]">
                     Learning recommendations appear automatically when recurring
                     or high-priority review findings are detected.
                   </div>
@@ -511,22 +511,22 @@ export function GrowthIntelligenceSection({
                     {intelligence.learningRecommendations.map((rec) => (
                       <div
                         key={rec.id}
-                        className="rounded-xl border border-white/[0.07] bg-[#090d16]/75 p-4 text-xs"
+                        className="rounded-xl border border-white/[0.07] bg-[var(--surface-elevated)]/75 p-4 text-xs"
                       >
-                        <h4 className="text-sm font-semibold text-zinc-100">
+                        <h4 className="text-sm font-semibold text-[var(--text-primary)]">
                           {rec.topic}
                         </h4>
-                        <p className="mt-1.5 leading-relaxed text-zinc-300">
+                        <p className="mt-1.5 leading-relaxed text-[var(--text-secondary)]">
                           {rec.whyLearn}
                         </p>
-                        <p className="mt-2 rounded-lg border border-white/[0.06] bg-[#07090f]/80 p-2.5 text-zinc-300">
-                          <strong className="text-emerald-300">
+                        <p className="mt-2 rounded-lg border border-white/[0.06] bg-[var(--background)]/80 p-2.5 text-[var(--text-secondary)]">
+                          <strong className="text-[#cede62]">
                             Practice:
                           </strong>{" "}
                           {rec.practicalExercise}
                         </p>
                         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                          <span className="font-mono text-[10px] text-zinc-500">
+                          <span className="font-mono text-[10px] text-[var(--text-muted)]">
                             Motivated by:{" "}
                             {rec.motivatingFindings.slice(0, 2).join(", ")}
                           </span>
@@ -534,7 +534,7 @@ export function GrowthIntelligenceSection({
                             href={rec.documentationUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-indigo-300 hover:text-indigo-200"
+                            className="inline-flex items-center gap-1 font-medium text-[#cede62] hover:text-[#cede62]"
                           >
                             {rec.documentationTitle}
                             <ExternalLink className="h-3 w-3" />

@@ -1,104 +1,153 @@
-import { CheckCircle2, Sparkles, Terminal } from "lucide-react";
+import {
+  CheckCircle2,
+  Cpu,
+  FolderGit2,
+  GraduationCap,
+  Repeat,
+  ShieldCheck,
+} from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
 import { UsernameSearch } from "@/components/shared/UsernameSearch";
+
+const PREVIEW_SECTIONS = [
+  { label: "Overview", active: true },
+  { label: "Repositories", active: false },
+  { label: "Recurring Issues", active: false },
+  { label: "Growth Intelligence", active: false },
+  { label: "AI Code Review", active: false },
+  { label: "Growth Roadmap", active: false },
+];
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden border-b border-white/[0.06] bg-dev-grid">
-      {/* Subtle ambient glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-indigo-500/15 blur-[120px]"
-      />
-
-      <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:pb-24">
+    <section id="preview" className="relative overflow-hidden border-b border-[var(--border-subtle)]">
+      <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:pb-24">
         <div className="mx-auto max-w-3xl text-center">
-          <Badge variant="indigo" className="mb-6">
-            <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
-            Internship-Ready Developer Analytics
-          </Badge>
+          <div className="mb-3 inline-flex items-center gap-2 rounded border border-[#cede62]/30 bg-[#cede62]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#cede62]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#cede62]" />
+            Powered by GitHub + Gemini AI
+          </div>
 
-          <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Turn your GitHub into an{" "}
-            <span className="bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">
-              engineering portfolio
-            </span>{" "}
-            recruiters trust.
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-6xl">
+            Understand your code.
+            <br />
+            <span className="text-[var(--text-secondary)]">Track your growth.</span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-            DevTrack AI analyzes your repositories, surfaces senior-level AI code
-            reviews, and builds a personalized growth roadmap so you know exactly
-            what to ship before internship season.
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            DevTrack AI analyzes your GitHub repositories with Gemini-powered static review,
+            surfaces recurring patterns across projects, and builds an evidence-based growth plan.
           </p>
 
-          <div className="mx-auto mt-9 max-w-xl">
-            <UsernameSearch size="hero" showSamples />
+          <div className="mx-auto mt-8 max-w-lg">
+            <UsernameSearch />
           </div>
         </div>
 
-        {/* Compact product preview strip */}
-        <div className="mx-auto mt-14 max-w-4xl rounded-2xl border border-white/[0.08] bg-[#0b0f17]/90 p-2 shadow-2xl shadow-black/60">
-          <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5">
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-500/70" />
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-500/70" />
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
-              <span className="ml-2 font-mono text-xs text-zinc-500">
-                devtrack.ai/dashboard
-              </span>
-            </div>
-            <span className="hidden font-mono text-[11px] text-emerald-400 sm:inline-flex sm:items-center sm:gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              GitHub + Gemini Live
-            </span>
-          </div>
-
-          <div className="grid gap-3 p-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-              <div className="flex items-center justify-between text-xs text-zinc-400">
-                <span>Readiness Score</span>
-                <Terminal className="h-3.5 w-3.5 text-indigo-400" />
+        {/* Product Preview */}
+        <div className="mx-auto mt-14 max-w-5xl">
+          <Card className="overflow-hidden border-[var(--border-strong)]">
+            {/* Preview header bar */}
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 py-2.5">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#c44]/70" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#c8a86b]/70" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#cede62]/70" />
               </div>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="font-mono text-2xl font-semibold text-white">
-                  86
-                </span>
-                <span className="font-mono text-xs text-zinc-500">/ 100</span>
+              <div className="flex items-center gap-2">
+                <Badge variant="default" className="hidden sm:inline-flex">
+                  Workspace Preview
+                </Badge>
+                <Badge variant="emerald" dot>
+                  GitHub + Gemini
+                </Badge>
               </div>
-              <p className="mt-1.5 text-xs text-emerald-400">
-                Internship Ready · Top 15%
-              </p>
             </div>
 
-            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-              <div className="flex items-center justify-between text-xs text-zinc-400">
-                <span>AI Code Review</span>
-                <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 font-mono text-[10px] text-indigo-300">
-                  Grade A-
-                </span>
+            {/* Preview body */}
+            <div className="grid md:grid-cols-[200px_1fr]">
+              {/* Mini sidebar */}
+              <div className="hidden border-r border-[var(--border-subtle)] bg-[var(--background)] p-3 md:block">
+                <p className="px-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+                  Workspace
+                </p>
+                <ul className="mt-2 space-y-1">
+                  {PREVIEW_SECTIONS.map((item) => (
+                    <li
+                      key={item.label}
+                      className={`rounded px-2.5 py-1.5 text-xs ${
+                        item.active
+                          ? "border-l-2 border-[#cede62] bg-[#cede62]/10 font-medium text-[#cede62] pl-2"
+                          : "text-[var(--text-secondary)]"
+                      }`}
+                    >
+                      {item.label}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <p className="mt-2 text-sm font-medium text-zinc-100">
-                pulse-metrics-cli
-              </p>
-              <p className="mt-1 text-xs text-zinc-400">
-                3 actionable improvements found
-              </p>
-            </div>
 
-            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-              <div className="flex items-center justify-between text-xs text-zinc-400">
-                <span>Next Milestone</span>
-                <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400" />
+              {/* Preview modules */}
+              <div className="grid gap-3 p-4 sm:grid-cols-3 sm:p-5">
+                <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                      <FolderGit2 className="h-3.5 w-3.5 text-[#8a852b]" />
+                      Repository Review
+                    </span>
+                    <Badge variant="indigo">Verified</Badge>
+                  </div>
+                  <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                    Recursive repository discovery selects source, config, and test
+                    files with line-range grounding and truncated-file
+                    safeguards.
+                  </p>
+                  <div className="mt-3 flex items-center gap-1.5 font-mono text-[10px] text-[#cede62]">
+                    <ShieldCheck className="h-3 w-3" />
+                    Scope &amp; coverage tracked
+                  </div>
+                </div>
+
+                <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                      <Repeat className="h-3.5 w-3.5 text-[#c8a86b]" />
+                      Recurring Issues
+                    </span>
+                    <Badge variant="amber">Cross-Repo</Badge>
+                  </div>
+                  <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                    Deterministically groups repeated patterns across saved
+                    repository reviews without double-counting duplicate
+                    findings.
+                  </p>
+                  <div className="mt-3 flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-muted)]">
+                    <Cpu className="h-3 w-3 text-[#8a852b]" />
+                    Zero extra AI calls
+                  </div>
+                </div>
+
+                <div className="rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                      <GraduationCap className="h-3.5 w-3.5 text-[#cede62]" />
+                      Growth Intelligence
+                    </span>
+                    <Badge variant="emerald">Evidence</Badge>
+                  </div>
+                  <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                    Assesses engineering skills, volume-normalized trends,
+                    actionable weekly goals, and targeted documentation links.
+                  </p>
+                  <div className="mt-3 flex items-center gap-1.5 font-mono text-[10px] text-[#cede62]">
+                    <CheckCircle2 className="h-3 w-3" />
+                    4-week roadmap ready
+                  </div>
+                </div>
               </div>
-              <p className="mt-2 text-sm font-medium text-zinc-100">
-                Add CI & Race Tests
-              </p>
-              <p className="mt-1 text-xs text-zinc-400">
-                Est. +6 readiness points
-              </p>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </section>

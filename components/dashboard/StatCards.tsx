@@ -21,28 +21,28 @@ export function StatCards({ stats }: StatCardsProps) {
         const Icon = STAT_ICONS[stat.id] ?? Activity;
         const trendColor =
           stat.trend === "up"
-            ? "text-emerald-400"
+            ? "text-[#cede62]"
             : stat.trend === "down"
-              ? "text-rose-400"
-              : "text-zinc-400";
+              ? "text-[#f08080]"
+              : "text-[var(--text-muted)]";
 
         return (
           <Card
             key={stat.id}
-            className="group transition-all hover:border-white/[0.16] hover:bg-[#0e1524]"
+            className="transition-colors hover:border-[var(--border-strong)]"
           >
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                   {stat.label}
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-500/20 bg-indigo-500/10 text-indigo-400 transition group-hover:border-indigo-500/35">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border border-[#8a852b]/25 bg-[#8a852b]/10 text-[#8a852b]">
                   <Icon className="h-4 w-4" />
                 </span>
               </div>
 
               <div className="mt-3 flex items-baseline justify-between gap-2">
-                <span className="font-mono text-2xl font-semibold tracking-tight text-white">
+                <span className="font-mono text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
                   {stat.value}
                 </span>
                 <span className={`font-mono text-xs ${trendColor}`}>
@@ -50,7 +50,7 @@ export function StatCards({ stats }: StatCardsProps) {
                 </span>
               </div>
 
-              <p className="mt-2 text-xs text-zinc-500">{stat.helperText}</p>
+              <p className="mt-2 text-xs text-[var(--text-muted)]">{stat.helperText}</p>
             </CardContent>
           </Card>
         );
