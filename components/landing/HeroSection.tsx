@@ -99,7 +99,7 @@ export function HeroSection() {
                     <Badge variant="indigo">Verified</Badge>
                   </div>
                   <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                    Recursive tree discovery selects source, config, and test
+                    Recursive repository discovery selects source, config, and test
                     files with line-range grounding and truncated-file
                     safeguards.
                   </p>

@@ -33,7 +33,7 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
         </div>
         <CardDescription>
           {languageMeta
-            ? `Primary language share across ${languageMeta.detectedLanguageRepoCount} of ${languageMeta.fetchedRepoCount} fetched repositories`
+            ? `${languageMeta.detectedLanguageRepoCount} of ${languageMeta.fetchedRepoCount} fetched repositories included in language distribution`
             : "Primary language share across fetched repositories"}
         </CardDescription>
       </CardHeader>

@@ -75,10 +75,10 @@ export function ProfileCard({ profile }: ProfileCardProps) {
             </div>
           </div>
 
-          {/* Profile Signal Estimate Box */}
+          {/* Profile Completeness Estimate Box */}
           <div className="shrink-0 rounded-[var(--radius-card)] border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-4 lg:w-64">
             <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-              <span>Profile Signal Estimate</span>
+              <span>Profile Completeness Estimate</span>
               <span className="font-mono text-[var(--text-muted)]">
                 Since {profile.joinedYear}
               </span>
@@ -89,6 +89,9 @@ export function ProfileCard({ profile }: ProfileCardProps) {
               </span>
               <span className="font-mono text-xs text-[var(--text-muted)]">/ 100</span>
             </div>
+            <p className="mt-1 text-[11px] leading-snug text-[var(--text-muted)]">
+              Estimate from public profile criteria, not an official GitHub score.
+            </p>
             <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
               <div
                 className="h-full rounded-full bg-[#cede62] transition-all duration-500"

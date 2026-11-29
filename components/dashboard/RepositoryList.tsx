@@ -310,8 +310,8 @@ export function RepositoryList({
             <CardTitle>Recently Updated Repositories</CardTitle>
             <CardDescription>
               {totalFetchedCount && totalFetchedCount > repositories.length
-                ? `Showing ${repositories.length} most recently updated of ${totalFetchedCount} fetched repositories · Run Gemini AI analysis per repo`
-                : `Showing ${repositories.length} fetched repositories · Run Gemini AI analysis per repo`}
+                ? `Displaying ${repositories.length} recently updated of ${totalFetchedCount} successfully fetched repositories · Run Gemini AI analysis per repo`
+                : `Displaying ${repositories.length} successfully fetched repositories · Run Gemini AI analysis per repo`}
             </CardDescription>
           </div>
 

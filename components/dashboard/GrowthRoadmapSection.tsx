@@ -39,13 +39,12 @@ import type {
 const EXPERIENCE_LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
 
 interface GrowthRoadmapSectionProps {
-  milestones: RoadmapMilestone[];
+  milestones?: RoadmapMilestone[];
   detectedLanguages?: string[];
   githubContext?: RoadmapGithubContext;
 }
 
 export function GrowthRoadmapSection({
-  milestones,
   detectedLanguages = [],
   githubContext,
 }: GrowthRoadmapSectionProps) {
@@ -65,6 +64,13 @@ export function GrowthRoadmapSection({
   const [error, setError] = useState<string | null>(null);
   const [aiRoadmap, setAiRoadmap] = useState<AiRoadmapResult | null>(() =>
     githubContext?.username ? getSavedRoadmap(githubContext.username) : null
+  );
+  const [roadmapSource, setRoadmapSource] = useState<
+    "saved" | "generated" | null
+  >(() =>
+    githubContext?.username && getSavedRoadmap(githubContext.username)
+      ? "saved"
+      : null
   );
   const [completedWeeks, setCompletedWeeks] = useState<Record<number, boolean>>(
     () =>
@@ -122,6 +128,7 @@ export function GrowthRoadmapSection({
         saveRoadmapProgress(githubContext.username, {});
       }
       setAiRoadmap(roadmapData);
+      setRoadmapSource("generated");
     } catch {
       setError(
         "Network error while contacting /api/roadmap. Please try again."
@@ -164,6 +171,19 @@ export function GrowthRoadmapSection({
               <Sparkles className="h-3 w-3" />
               4-Week Plan · Gemini
             </Badge>
+            {roadmapSource === "saved" && (
+              <Badge className="border-[#8a852b]/40 bg-[#8a852b]/10 text-[#9e9f9f]">
+                Saved Roadmap
+              </Badge>
+            )}
+            {roadmapSource === "generated" && (
+              <Badge className="border-[#cede62]/30 bg-[#cede62]/10 text-[#cede62]">
+                Newly Generated
+              </Badge>
+            )}
+            {!isLoading && !aiRoadmap && (
+              <Badge variant="default">Not Generated</Badge>
+            )}
             {githubContext && (
               <Badge variant="indigo">
                 <GitBranch className="h-3 w-3" />
@@ -582,33 +602,18 @@ export function GrowthRoadmapSection({
           </div>
         )}
 
-        {/* Initial baseline preview before generating a custom AI roadmap */}
-        {!isLoading && !aiRoadmap && milestones.length > 0 && (
-          <div className="space-y-3 border-t border-white/[0.06] pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
-                Sample Preview (Static Example — Not AI-Generated)
-              </p>
-              <Badge variant="default">Static Placeholder</Badge>
-            </div>
-            <div className="grid gap-3 md:grid-cols-3">
-              {milestones.map((m) => (
-                <div
-                  key={m.id}
-                  className="rounded-xl border border-dashed border-white/[0.08] bg-[var(--surface-elevated)]/50 p-4"
-                >
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                    {m.phase}
-                  </p>
-                  <h4 className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-                    {m.title}
-                  </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {m.description}
-                  </p>
-                </div>
-              ))}
-            </div>
+        {/* Explicit empty state when no saved or generated roadmap exists */}
+        {!isLoading && !aiRoadmap && (
+          <div className="flex flex-col items-center justify-center rounded-[var(--radius-card)] border border-dashed border-[var(--border-strong)] bg-[var(--surface-elevated)]/40 px-5 py-10 text-center">
+            <Compass className="h-6 w-6 text-[var(--text-muted)]" />
+            <h4 className="mt-3 text-sm font-semibold text-[var(--text-primary)]">
+              No personalized roadmap generated yet
+            </h4>
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
+              Enter your current skills, target role, experience level, and
+              weekly hours above, then click Generate AI Roadmap to create a
+              4-week plan tailored to your GitHub profile.
+            </p>
           </div>
         )}
       </CardContent>
