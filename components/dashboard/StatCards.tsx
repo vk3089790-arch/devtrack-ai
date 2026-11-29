@@ -29,14 +29,14 @@ export function StatCards({ stats }: StatCardsProps) {
         return (
           <Card
             key={stat.id}
-            className="group transition-all hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
+            className="transition-colors hover:border-[var(--border-strong)]"
           >
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                   {stat.label}
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border border-[#8a852b]/25 bg-[#8a852b]/10 text-[#8a852b] transition group-hover:border-[#8a852b]/40">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border border-[#8a852b]/25 bg-[#8a852b]/10 text-[#8a852b]">
                   <Icon className="h-4 w-4" />
                 </span>
               </div>

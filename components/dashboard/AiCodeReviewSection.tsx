@@ -354,7 +354,7 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
             spellCheck={false}
             placeholder="Paste your function, component, or algorithm here..."
             aria-label="Code snippet for AI review"
-            className="w-full rounded-xl border border-white/[0.1] bg-[#07090f] p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)] placeholder:text-zinc-600 focus:border-[#8a852b]/30 focus:outline-none focus:ring-2 focus:ring-[#cede62]/40 sm:text-sm"
+            className="w-full rounded-xl border border-white/[0.1] bg-[var(--background)] p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#8a852b]/30 focus:outline-none focus:ring-2 focus:ring-[#cede62]/40 sm:text-sm"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -523,7 +523,7 @@ export function AiCodeReviewSection({ review }: AiCodeReviewSectionProps) {
 
             {/* 9. Improved Code (only when useful) */}
             {result.improvedCodeExample ? (
-              <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#07090f]">
+              <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[var(--background)]">
                 <div className="flex items-center justify-between border-b border-white/[0.06] bg-[var(--surface-elevated)] px-4 py-2.5">
                   <span className="font-mono text-xs font-medium text-[var(--text-secondary)]">
                     Improved {language} Example

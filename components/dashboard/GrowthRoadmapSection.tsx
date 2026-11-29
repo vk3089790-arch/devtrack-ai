@@ -215,7 +215,7 @@ export function GrowthRoadmapSection({
                   if (error) setError(null);
                 }}
                 placeholder="e.g. TypeScript, React, Node.js, SQL"
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#07090f] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-zinc-600 focus:border-[#8a852b]/30 focus:outline-none sm:text-sm"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#8a852b]/30 focus:outline-none sm:text-sm"
               />
             </div>
 
@@ -235,7 +235,7 @@ export function GrowthRoadmapSection({
                   if (error) setError(null);
                 }}
                 placeholder="e.g. Backend Engineering Intern"
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#07090f] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-zinc-600 focus:border-[#8a852b]/30 focus:outline-none sm:text-sm"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[var(--background)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#8a852b]/30 focus:outline-none sm:text-sm"
               />
             </div>
 
@@ -291,7 +291,7 @@ export function GrowthRoadmapSection({
             <button
               type="submit"
               disabled={isLoading || isCooldownActive}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#cede62] px-4 py-2 text-xs font-semibold text-zinc-950 shadow-sm shadow-emerald-500/20 transition hover:bg-[#cede62] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#cede62] px-4 py-2 text-xs font-semibold text-[#040404] shadow-sm shadow-[#cede62]/20 transition hover:bg-[#d8e870] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
             >
               {isLoading ? (
                 <>

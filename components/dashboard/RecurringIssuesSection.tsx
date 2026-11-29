@@ -282,7 +282,7 @@ export function RecurringIssuesSection({ owner }: RecurringIssuesSectionProps) {
                         {issue.evidence.map((ev, idx) => (
                           <div
                             key={`${ev.repoName}-${ev.filePath}-${ev.analyzedAt}-${idx}`}
-                            className="rounded-lg border border-white/[0.06] bg-[#07090f]/90 p-3 text-xs"
+                            className="rounded-lg border border-white/[0.06] bg-[var(--background)]/90 p-3 text-xs"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-2">

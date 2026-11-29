@@ -26,6 +26,7 @@ import {
   CardTitle,
 } from "@/components/ui/Card";
 import { useGeminiCooldown } from "@/lib/hooks/useGeminiCooldown";
+import { getHaulixLanguageColor } from "@/lib/dashboard/languageColors";
 import { formatInspectionScopeSummary } from "@/lib/repo-review/analysisHelpers";
 import {
   getSavedRepoReviews,
@@ -439,7 +440,7 @@ export function RepositoryList({
             return (
               <div
                 key={repo.id}
-                className="group rounded-xl border border-white/[0.07] bg-[var(--surface-elevated)]/75 p-4 transition hover:border-white/[0.15] hover:bg-[#0c121e]"
+                className="group rounded-xl border border-white/[0.07] bg-[var(--surface-elevated)]/75 p-4 transition hover:border-white/[0.15] hover:bg-[var(--surface-hover)]"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -523,7 +524,7 @@ export function RepositoryList({
                     <span className="inline-flex items-center gap-1.5">
                       <span
                         className="h-2.5 w-2.5 rounded-full"
-                        style={{ backgroundColor: repo.languageColor }}
+                        style={{ backgroundColor: getHaulixLanguageColor(repo.language) }}
                       />
                       {repo.language}
                     </span>
@@ -561,7 +562,7 @@ export function RepositoryList({
                 )}
 
                 {isExpanded && state?.result && (
-                  <div className="mt-3 space-y-3 rounded-lg border border-white/[0.07] bg-[#07090f]/90 p-3.5 text-xs">
+                  <div className="mt-3 space-y-3 rounded-lg border border-white/[0.07] bg-[var(--background)]/90 p-3.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="leading-relaxed text-[var(--text-primary)]">
                         {state.result.summary}

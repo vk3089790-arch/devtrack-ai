@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card";
+import { getHaulixLanguageColor } from "@/lib/dashboard/languageColors";
 import type { LanguageStat } from "@/types/devtrack";
 
 interface LanguageChartProps {
@@ -59,11 +60,14 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
                     innerRadius={56}
                     outerRadius={84}
                     paddingAngle={3}
-                    stroke="rgba(4, 4, 4, 0.9)"
+                    stroke="#040404"
                     strokeWidth={2}
                   >
-                    {languages.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} />
+                    {languages.map((entry, index) => (
+                      <Cell
+                        key={entry.name}
+                        fill={getHaulixLanguageColor(entry.name, index)}
+                      />
                     ))}
                   </Pie>
                   <Tooltip
@@ -81,7 +85,7 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
             </div>
 
             <div className="mt-4 space-y-2.5 border-t border-[var(--border-subtle)] pt-4">
-              {languages.map((lang) => (
+              {languages.map((lang, index) => (
                 <div
                   key={lang.name}
                   className="flex items-center justify-between text-xs"
@@ -89,7 +93,9 @@ export function LanguageChart({ languages, languageMeta }: LanguageChartProps) {
                   <div className="flex items-center gap-2">
                     <span
                       className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: lang.color }}
+                      style={{
+                        backgroundColor: getHaulixLanguageColor(lang.name, index),
+                      }}
                     />
                     <span className="font-medium text-[var(--text-primary)]">
                       {lang.name}

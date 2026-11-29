@@ -354,7 +354,7 @@ export function GrowthIntelligenceSection({
                     return (
                       <div
                         key={period.label}
-                        className="rounded-lg border border-white/[0.06] bg-[#07090f]/80 p-3 text-xs"
+                        className="rounded-lg border border-white/[0.06] bg-[var(--background)]/80 p-3 text-xs"
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-medium text-[var(--text-primary)]">
@@ -519,7 +519,7 @@ export function GrowthIntelligenceSection({
                         <p className="mt-1.5 leading-relaxed text-[var(--text-secondary)]">
                           {rec.whyLearn}
                         </p>
-                        <p className="mt-2 rounded-lg border border-white/[0.06] bg-[#07090f]/80 p-2.5 text-[var(--text-secondary)]">
+                        <p className="mt-2 rounded-lg border border-white/[0.06] bg-[var(--background)]/80 p-2.5 text-[var(--text-secondary)]">
                           <strong className="text-[#cede62]">
                             Practice:
                           </strong>{" "}
